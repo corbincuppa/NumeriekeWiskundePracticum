@@ -1,6 +1,14 @@
 function [Q, R] = grams1(A)
-%GRAMS1 Gramm-Schmidt algorithm version 1
-%   Detailed explanation goes here
+%GRAMS1 
+% Gram-Schmidt algorithm version 1
+%
+% Input:
+%   A               de matrix van het stelsel, matrix [n x n]
+%
+% Output:
+%   Q               de unitaire matrix Q
+%   R               de bovendriehoeksmatrix R 
+%
 arguments (Input)
     A
 end
