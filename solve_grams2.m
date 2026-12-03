@@ -17,6 +17,6 @@ arguments (Output)
 end
 
 [Q, R] = grams2(A);
-QR = inv(R)/ Q';
-x = QR/b;
+y = Q' * b;
+x = asubst([R, y]);
 end
