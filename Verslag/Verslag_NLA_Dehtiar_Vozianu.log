@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2025.10.19)  23 NOV 2026 10:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2025.10.19)  3 DEC 2026 09:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -832,10 +832,10 @@ LaTeX Warning: Empty `thebibliography' environment on input line 3.
 
 
 ]
-<kuleuvenSedes.pdf, id=68, 349.305pt x 596.2275pt>
+<kuleuvenSedes.pdf, id=70, 349.305pt x 596.2275pt>
 File: kuleuvenSedes.pdf Graphic file (type pdf)
 <use kuleuvenSedes.pdf>
-Package pdftex.def Info: kuleuvenSedes.pdf  used on input line 45.
+Package pdftex.def Info: kuleuvenSedes.pdf  used on input line 46.
 (pdftex.def)             Requested size: 25.00282pt x 42.67912pt.
 
 
@@ -848,28 +848,39 @@ Package pdftex.def Info: kuleuvenSedes.pdf  used on input line 45.
 LaTeX2e <2025-06-01> patch level 1
 L3 programming layer <2025-09-02>
  ***********
-Package rerunfilecheck Info: File `Verslag_NLA_Dehtiar_Vozianu.out' has not cha
-nged.
-(rerunfilecheck)             Checksum: 95A778934E736DFBB5D1736A6E6258C0;522.
+
+
+Package rerunfilecheck Warning: File `Verslag_NLA_Dehtiar_Vozianu.out' has chan
+ged.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `Verslag_NLA_Dehtiar_Vozianu.out':
+(rerunfilecheck)             Before: 95A778934E736DFBB5D1736A6E6258C0;522
+(rerunfilecheck)             After:  1A6164BD722E2B8A484F0052CBBDA5B3;646.
  ) 
 Here is how much of TeX's memory you used:
- 22372 strings out of 467748
- 433232 string characters out of 5426958
+ 22373 strings out of 467748
+ 433239 string characters out of 5426958
  824998 words of memory out of 5000000
- 50701 multiletter control sequences out of 15000+600000
- 631526 words of font info for 53 fonts, out of 8000000 for 9000
+ 50700 multiletter control sequences out of 15000+600000
+ 631219 words of font info for 52 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  99i,15n,101p,616b,1144s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
-></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
-</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></
-usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></us
-r/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr
-/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
-Output written on Verslag_NLA_Dehtiar_Vozianu.pdf (8 pages, 243933 bytes).
+
+pdfTeX warning (dest): name{subsection.1.1.1} has been referenced but does not 
+exist, replaced by a fixed one
+
+</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><
+/usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></
+usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></us
+r/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/
+local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/l
+ocal/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
+Output written on Verslag_NLA_Dehtiar_Vozianu.pdf (8 pages, 245294 bytes).
 PDF statistics:
- 109 PDF objects out of 1000 (max. 8388607)
- 82 compressed objects within 1 object stream
- 16 named destinations out of 1000 (max. 500000)
+ 111 PDF objects out of 1000 (max. 8388607)
+ 84 compressed objects within 1 object stream
+ 18 named destinations out of 1000 (max. 500000)
  47 words of extra memory for PDF output out of 10000 (max. 10000000)
 

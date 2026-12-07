@@ -30,11 +30,12 @@
 	\chapter{Numerieke technieken om een stelsel op te lossen}
 	\section{Inverteren}
 	% MOET AANSLUITENDE TEXT IZIJN
-	\subsection{Opdracht 1} % zal later weg doen, wanneer we het aaneensluitend tekst maken
 	De \texttt{inv()} commando inverteert een gegeven vierkante matrix A. Om geen numerieke nauwkeurigheid te verliezen, is het best om de \texttt{backslash-operator $\backslash$} te benutten. 
 	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op.
 	
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
+	\section{LU-ontbinding}
+	\section{QR-ontbinding}
 	
 	\chapter*{Besluit}
 	Afsluitende tekst.
