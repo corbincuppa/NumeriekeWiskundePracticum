@@ -1,12 +1,33 @@
+load("/Users/vozianuadelina/NWPracticum/data2.mat")
+
 % structuur
-symm1 = issymmetric(A1);
-nonzeroel1 = nnz(A1);
+symm1 = issymmetric(A1);     % symmetrisch?
+nonzeroel1 = nnz(A1);        % #niet-nul elem?
+sparse1 = issparse(A1);      % sparse?
+diag1 = isdiag(A1);          % diagonaal?
+upper1 = istriu(A1);         % bovendriehoeks?
+lower1 = istril(A1);         % benedendriehoeks?
+[~, p] = chol(A1);
+posdef1 = (p == 0);            % positief definiet?
+
 
 symm2 = issymmetric(A2);
 nonzeroel2 = nnz(A2);
+sparse2 = issparse(A2);
+diag2 = isdiag(A2);          
+upper2 = istriu(A2);         
+lower2 = istril(A2);         
+[~, p] = chol(A2);
+posdef2 = (p == 0);
 
 symm3 = issymmetric(A3);
 nonzeroel3 = nnz(A3);
+sparse3 = issparse(A3);
+diag3 = isdiag(A3);          
+upper3 = istriu(A3);         
+lower3 = istril(A3);         
+[~, p] = chol(A3);
+posdef3 = (p == 0);
 
 % grootte
 sz1 = size(A1);
@@ -119,7 +140,12 @@ re_qr_3 = norm(x_qr_3 - x3)/norm(x3);
 
 % tabel
 matrix = [symm1 symm2 symm3; 
-    nonzeroel1 nonzeroel2 nonzeroel3; 
+    nonzeroel1 nonzeroel2 nonzeroel3;
+    sparse1, sparse2, sparse3;
+    diag1 diag2 diag3;
+    upper1 upper2 upper3;
+    lower1 lower2 lower3;
+    posdef1 posdef2 posdef3;
     "50x50" "200x200" "100x100"; 
     cond1 cond2 cond3; 
     re_inv_1 re_inv_2 re_inv_3; 
@@ -134,52 +160,11 @@ matrix = [symm1 symm2 symm3;
     t_grams2_1 t_grams2_2 t_grams2_3; 
     t_qr_1 t_qr_2 t_qr_3];
 table  = array2table(matrix, VariableNames=["A1" "A2" "A3"], ...
-    RowNames=["Symmetrisch" "Niet Nul Elementen"  ...
+    RowNames=["Symmetrisch" "Niet Nul Elementen" "Sparse" "Diagonaal" ...
+    "Bovendriehoeksmatrix" "Benedendriekhoeksmatrix" "Positief Definiet"...
     "Grootte" "Conditiegetal" "Relatieve Fout van inverteren" "Relatieve Fout van LU-ontbinding" ...
     "Relatieve Fout van LU-ontbinding met optimale pivotering" "Relatieve Fout van grams1" ...
     "Relatieve Fout van grams2" "Relatieve Fout van qr" "Tijd van inverteren" ...
     "Tijd van LU-ontbinding" "Tijd van LU-ontbinding met optimale pivotering" "Tijd van grams1" ...
     "Tijd van grams2" "Tijd van qr"]);
 disp(table);
-disp("Oplossing via invertering");
-disp("A1");
-disp(x_inv_1);
-disp("A2");
-disp(x_inv_2);
-disp("A3");
-disp(x_inv_3);
-disp("Oplossing via LU-ontbinding");
-disp("A1");
-disp(x_LU_1);
-disp("A2");
-disp(x_LU_2);
-disp("A3");
-disp(x_LU_3);
-disp("Oplossing via LU-ontbinding met optimale pivotering");
-disp("A1");
-disp(x_LUpiv_1);
-disp("A2");
-disp(x_LUpiv_2);
-disp("A3");
-disp(x_LUpiv_3);
-disp("Oplossing via grams1");
-disp("A1");
-disp(x_grams1_1);
-disp("A2");
-disp(x_grams1_2);
-disp("A3");
-disp(x_grams1_3);
-disp("Oplossing via grams2");
-disp("A1");
-disp(x_grams2_1);
-disp("A2");
-disp(x_grams2_2);
-disp("A3");
-disp(x_grams2_3);
-disp("Oplossing via qr");
-disp("A1");
-disp(x_qr_1);
-disp("A2");
-disp(x_qr_2);
-disp("A3");
-disp(x_qr_3);
