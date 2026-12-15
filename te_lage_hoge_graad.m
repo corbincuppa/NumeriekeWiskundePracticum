@@ -17,8 +17,8 @@ y2 = polyval(c2, xx);
 % Fout in de datapunten zelf
 res1 = norm(polyval(c1, x) - y);
 res2 = norm(polyval(c2, x) - y);
-fprintf("Fout graad %d : ||p(x_i) - y_i|| = %.3e\n", 1, res1);
-fprintf("Fout graad %d : ||p(x_i) - y_i|| = %.3e\n", m-1, res2);
+fprintf("Fout graad %d: ||p(x_i) - y_i|| = %.3e\n", 1, res1);
+fprintf("Fout graad %d: ||p(x_i) - y_i|| = %.3e\n", m-1, res2);
 
 % Zelfde y-bereik voor beide plots, zodat ze vergelijkbaar zijn
 all = [y(:); y1(:); y2(:)];

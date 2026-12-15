@@ -16,16 +16,16 @@ arguments (Output)
     x
 end
 
-A = zeros(size(x, 1), size(y, 1));
+A = zeros(size(x, 1), n+1);
 for j = 1:size(x, 1)
     for i  = 0:n
         A(j, i+1) = x(j, 1)^i;
     end
 end
 b = y;
-[Q, R] = qr(A);
+[Q, R] = qr(A, 0);
 % Rx = Q'b
 y = Q' * b; % Rx = y
 coeffs = asubst([R, y]); % x = coeffs = R^-1 Q^* b
-x = coeffs;
+x = flipud(coeffs).';
 end
