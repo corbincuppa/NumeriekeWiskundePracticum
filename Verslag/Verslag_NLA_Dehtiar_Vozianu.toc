@@ -1,5 +1,18 @@
 \babel@toc {dutch}{}\relax 
-\contentsline {chapter}{\numberline {1}Numerieke technieken om een stelsel op te lossen}{4}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Inverteren}{4}{section.1.1}%
+\contentsline {chapter}{\numberline {1}Klassieke methodes: inverteren en LU-ontbinding}{4}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Nadelen van expliciete inversie}{4}{section.1.1}%
 \contentsline {section}{\numberline {1.2}LU-ontbinding}{4}{section.1.2}%
 \contentsline {section}{\numberline {1.3}QR-ontbinding}{4}{section.1.3}%
+\contentsline {chapter}{\numberline {2}QR-factorisatie met Gram-Schmid}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Van Gram-Schmidt naar het oplossen van stelsels}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Numerieke stabiliteit van beide varianten}{5}{section.2.2}%
+\contentsline {chapter}{\numberline {3}Experimentele vergelijking van de oplossingsmethodes}{6}{chapter.3}%
+\contentsline {chapter}{\numberline {4}Veeltermbenadering met de kleinstekwadratenmethode}{7}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Het probleem}{7}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Normaalvergelijkingen}{7}{section.4.2}%
+\contentsline {section}{\numberline {4.3}QR-factorisatie}{7}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Conditie van de normaalvergelijkingen}{7}{section.4.4}%
+\contentsline {chapter}{\numberline {5}Bepaling van de optimale graad van de benaderende veelterm}{8}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Onder- en overfitting}{8}{section.5.1}%
+\contentsline {section}{\numberline {5.2}De kwaliteitsmaat}{8}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Stopcriterium}{8}{section.5.3}%
