@@ -3,13 +3,7 @@
 % kkb_qr. Beide resultaten worden op dezelfde figuur geplot.
 
 % Data inlezen: load werkt niet; daarom textscan (slaat regels met # over).
-fid = fopen('data4.mat');
-d = textscan(fid, '%f', 'CommentStyle', '#');   
-fclose(fid);
-
-d = d{1};                                      
-x = d(1:end/2);                                 
-y = d(end/2+1:end);  
+load("data4.mat");
 
 m = numel(x);                           % aantal datapunten
 xx = linspace(min(x), max(x), 1000);    % N = 1000 equidistante punten

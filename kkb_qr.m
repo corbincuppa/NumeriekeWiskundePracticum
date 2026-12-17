@@ -1,5 +1,5 @@
 function x = kkb_qr(x, y, n)
-% KKB_QR Lost het overgedetermineerde stelsel op door middel van de inge-bouwde qr routine. 
+% KKB_QR Los het overgedetermineerde stelsel op door middel van de inge-bouwde qr routine. 
 %   Input:
 %       x:      de x-waarden
 %       y:      de gefitte x-waarden
