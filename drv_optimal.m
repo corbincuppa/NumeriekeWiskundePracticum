@@ -37,7 +37,7 @@ for i=1:m-2
     eps_qr(i) = e_qr;
 end
 
-% Plot: logaritmische y-as, omdat eps_i over vele grottoes varieert.
+% Plot: logaritmische y-as, omdat eps_i over vele groottes varieert.
 figure;
 theme(gcf, 'light')
 
