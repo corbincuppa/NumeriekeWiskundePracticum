@@ -17,8 +17,8 @@ end
 
 M = A' * A;
 
-disp(cond(A)); % conditiegetal van matrix A
-disp(cond(M)); % conditie van de normaal vergelijkinge  = conditie van A' * A
+%disp(cond(A)); % conditiegetal van matrix A
+%disp(cond(M)); % conditie van de normaal vergelijkinge  = conditie van A' * A
 
 
 load("data3.mat");
@@ -41,3 +41,4 @@ for n = 1:numel(x)
     M = A' * A;
     fprintf('graad %2d: cond(A) = %.2e, cond(M) = %.2e, p = %d\n', n, cond(A), cond(M), p);
 end
+

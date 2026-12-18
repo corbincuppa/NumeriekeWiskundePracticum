@@ -1,9 +1,17 @@
 \documentclass[twoside, kulak]{kulakreport} % options: kulak (default), kuleuven-brugge of kul
 
 \usepackage[dutch]{babel}
+\usepackage{listings}
+
+\lstset{ % zodat lst trema's kan lezen en code comments juist printen 
+	literate=
+	{ö}{{\"o}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {ü}{{\"u}}1
+	{é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1
+	{Ö}{{\"O}}1 {Ë}{{\"E}}1
+}
 
 \title{Verslag Practicum}
-\subtitle{Ondertitel van het document}
+\subtitle{Numerieke Lineaire Algebra}
 \author{Daria Dehtiar, Adelina Vozianu}
 \emailaddress{adelina.vozianu@student.kuleuven.be, daria.dehtiar@student.kuleuven.be}
 \date{Academiejaar 2026 -- 2027}
@@ -34,25 +42,84 @@
 	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op.
 	
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
+	\lstinputlisting{../solve_inv.m} 
 	\section{LU-ontbinding}
-	\section{QR-ontbinding}
+	\lstinputlisting{../solve_lu.m} 
+	\lstinputlisting{../solve_lu_pivot.m} 
 	
-	\chapter{QR-factorisatie met Gram-Schmid}
+	\section{QR-ontbinding}
+	\lstinputlisting{../solve_qr.m}
+	
+	\chapter{QR-factorisatie met Gram-Schmidt}
+	
 	\section{Van Gram-Schmidt naar het oplossen van stelsels}
+	\lstinputlisting{../grams1.m}
+	\lstinputlisting{../grams2.m}
+	\lstinputlisting{../solve_grams1.m}
+	\lstinputlisting{../solve_grams2.m}
+	
 	\section{Numerieke stabiliteit van beide varianten}
 	
+	% code?
+	
 	\chapter{Experimentele vergelijking van de oplossingsmethodes}
+	\lstinputlisting{../drv_solve.m}
+	
+	\begin{tabular}[c]{l*{6}{c}r}
+	
+	Eigenschappen &	 A1  &  A2  &  A3 \\    
+	\hline
+	Symmetrisch &                                                		false    &     false    &     false   \\  
+	Niet Nul Elementen  &                                        2500     &     3796       &   10000   \\  
+	Sparse &                                                     false     &    false     &    false    \\ 
+	Diagonaal      &                                             false     &    false    &     false     \\
+	Bovendriehoeksmatrix  &                                      false    &     false    &     false   \\  
+	Benedendriekhoeksmatrix                                     false     &    false     &    false    \\ 
+	Positief Definiet  &                                         false    &     false    &     false  \\   
+	Grootte &                                                    50x50     &    200x200   &    100x100   \\
+	Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
+	Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
+	Relatieve Fout van LU-ontbinding     &                       0.00017143  &  1.045e-10   &  0.0004529 \\
+	Relatieve Fout van LU-ontbinding met optimale pivotering &   1.7038e-12   &  7.4734e-14   & 8.0894e-14\\
+	Relatieve Fout van grams1   &                                7.2077e-08  &  4.3999e-12 &   2.1215e-11\\
+	Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8947e-11\\
+	Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0317e-13\\
+	Tijd van inverteren     &                                    0.002186   &   0.0011653   &  0.00014025\\
+	Tijd van LU-ontbinding   &                                   0.0092702  &   0.013029   &   0.00063263\\
+	Tijd van LU-ontbinding met optimale pivotering  &            0.0076139    & 0.0059729   &  0.00075088\\
+	Tijd van grams1    &                                         0.0086477   &  0.017648   &   0.0016073 \\
+	Tijd van grams2   &                                          0.0060483  &   0.021805    &  0.0029001 \\
+	Tijd van qr   &                                              0.001141    &  0.00062225  &  0.00023713
+	\end{tabular}
 	
 	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
 	\section{Het probleem}
 	\section{Normaalvergelijkingen}
+	\lstinputlisting{../kkb_normaalvgl.m}
+	
 	\section{QR-factorisatie}
+	\lstinputlisting{../kkb_qr.m}
+	
 	\section{Conditie van de normaalvergelijkingen}
+	
+	Is $\sigma_{min}$ = 0, dan bestaat er een v $\neq$ 0 met Av = 0. De kolommen zijn dan lineair afhankelijk en A is singulier. %%%% MAKE TEXT TODO
+	Is $\sigma_{min}$ heel klein, dan zijn de kolommen bijna lineair afhankelijk en is $k(A^{T}A) = \frac{\sigma_{max}^{2}}{\sigma_{min}^{2}}$ groot. Dat is wat er bij jou gebeurt bij een te hoge graad.
+	
+	Bij een te hoge graad kunnen de kolommen van A bijna lineair onafhankelijk zijn. Sinds het conditiegetal van een matrix A wordt gegeven door $k(A) = \frac{\sigma_{max}}{\sigma_{min}}$ met $\sigma_{max}$ de maximale eigenwaarden van A en $\sigma_{min}$ de minimale, is het simpel om te zien dat de conditie van de normaalvergelijkingen gegeven wordt door $k(A^{T}A) = \frac{\sigma_{max}^{2}}{\sigma_{min}^{2}}$. Dit is het kwadraat van het conditiegetal van $A$. Daardoor is $A^{T}A$
+	mogelijk niet meer positief definiet, waardoor de
+	\texttt{choleskyfactorisatie} kan mislukken, sinds positief definiet zijn een voldoende waarde is hiervoor.
+	
+	\lstinputlisting{../te_hoge_graad_normaalvgl.m} %maybe not?
 	
 	\chapter{Bepaling van de optimale graad van de benaderende veelterm}
 	\section{Onder- en overfitting}
+	\lstinputlisting{../te_lage_hoge_graad.m} 
+	
 	\section{De kwaliteitsmaat}
+	\lstinputlisting{../drv_optimal.m} 
+	
 	\section{Stopcriterium}
+	Met data4.mat zien we dat chol een p>0 heeft vanaf graad 11 en onze code geeft aan dat graad 10 de optimale graad is. 
 	
 	\chapter*{Besluit}
 	Afsluitende tekst.
