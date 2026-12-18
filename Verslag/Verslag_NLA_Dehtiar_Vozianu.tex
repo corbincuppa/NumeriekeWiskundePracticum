@@ -27,8 +27,8 @@
 	\chapter*{Inleiding}
 	Inleidende tekst.
 	
-	\chapter{Numerieke technieken om een stelsel op te lossen}
-	\section{Inverteren}
+	\chapter{Klassieke methodes: inverteren en LU-ontbinding}
+	\section{Nadelen van expliciete inversie}
 	% MOET AANSLUITENDE TEXT IZIJN
 	De \texttt{inv()} commando inverteert een gegeven vierkante matrix A. Om geen numerieke nauwkeurigheid te verliezen, is het best om de \texttt{backslash-operator $\backslash$} te benutten. 
 	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op.
@@ -36,6 +36,23 @@
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
 	\section{LU-ontbinding}
 	\section{QR-ontbinding}
+	
+	\chapter{QR-factorisatie met Gram-Schmid}
+	\section{Van Gram-Schmidt naar het oplossen van stelsels}
+	\section{Numerieke stabiliteit van beide varianten}
+	
+	\chapter{Experimentele vergelijking van de oplossingsmethodes}
+	
+	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
+	\section{Het probleem}
+	\section{Normaalvergelijkingen}
+	\section{QR-factorisatie}
+	\section{Conditie van de normaalvergelijkingen}
+	
+	\chapter{Bepaling van de optimale graad van de benaderende veelterm}
+	\section{Onder- en overfitting}
+	\section{De kwaliteitsmaat}
+	\section{Stopcriterium}
 	
 	\chapter*{Besluit}
 	Afsluitende tekst.
