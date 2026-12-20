@@ -43,8 +43,48 @@
 	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie. We gaan het dan afsluiten met een alternatief voor LU-ontbinding, namelijk QR-factorisatie.
 	
 	\section{Nadelen van expliciete inversie}
-	De \texttt{inv()} commando inverteert een gegeven vierkante matrix A. Om geen numerieke nauwkeurigheid te verliezen, is het best om de \texttt{backslash-operator $\backslash$} te benutten. 
-	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op. Bovendien, kiest deze zelf de meest geschikte factorisatie, om zo nauwkeuriger en sneller uitgevoerd te worden.
+	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere
+	matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om
+	eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. In de numerieke
+	praktijk is dit echter zelden een goede keuze~\cite{matlab_inv}, om twee
+	redenen.
+	
+	Ten eerste is het duurder. Om de inverse te berekenen, zoekt men de
+	$(n,n)$-matrix $X = A^{-1}$ waarvoor
+	\begin{equation}
+		AX = I_{n,n} = \left[ E_1, E_2, \ldots, E_n \right],
+	\end{equation}
+	met $E_j$ de $j$-de kolom van de eenheidsmatrix. De $j$-de kolom $x_j$
+	van $X$ is dus de oplossing van het stelsel $Ax_j = E_j$. Het inverteren
+	van een matrix vraagt bijgevolg evenveel werk als het gelijktijdig
+	oplossen van $n$ stelsels van $n$ vergelijkingen.
+	
+	MATLAB volgt dezelfde aanpak: het lost $AX = I$ op en gebruikt daarvoor
+	een LU-factorisatie om de $n$ stelsels op te lossen~\cite{matlab_inv}.
+	Het oplossen van \'e\'en stelsel op die manier kost voor grote $n$
+	ongeveer $n^3/3$ vermenigvuldigingen en evenveel optellingen.
+	Voor $n$ stelsels tegelijk loopt dit op tot ongeveer $4n^3/3$
+	van elk. Expliciet inverteren vraagt dus ongeveer vier keer zoveel werk,
+	terwijl we maar \'e\'en stelsel willen oplossen.
+	
+	Ten tweede is het resultaat minder betrouwbaar. De berekeningen voor de
+	inverse veroorzaken afrondingsfouten (\textit{floating-point errors}), en
+	die worden daarna gepropageerd door de vermenigvuldiging met $b$, die zelf
+	ook afrondingsfouten veroorzaakt. Een voorbeeld in de
+	MATLAB-documentatie~\cite{matlab_inv} met een slecht geconditioneerde
+	matrix toont het verschil: de fout op $x$ is bij beide methodes
+	vergelijkbaar, maar het residu $\|Ax - b\|$ is bij de backslash-operator
+	vele grootteordes kleiner.
+	
+	De backslash-operator (\texttt{\textbackslash}, of de functie
+	\texttt{mldivide}) lost het stelsel op zonder de inverse te berekenen. Hij
+	onderzoekt eerst de structuur van $A$, bijvoorbeeld of de matrix
+	driehoekig, symmetrisch of rechthoekig is, en kiest op basis daarvan zelf
+	het meest geschikte algoritme. Het volledige beslissingsschema is terug
+	te vinden in de MATLAB-documentatie~\cite{matlab_mldivide}. Zo vermijdt
+	de backslash-operator overbodige bewerkingen en benut hij de structuur
+	van de matrix, wat hem in het algemeen zowel sneller als betrouwbaarder
+	maakt dan \texttt{inv}.
 	
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
 	\ref{solve_inv}
@@ -167,36 +207,36 @@
 	
 	
 	TIJD!!!!!!!
-		
+	
 	\begin{table}
 		\label{tabel}
 		\begin{tabular}[c]{lccc}
-		
-		Eigenschappen &	 A1  &  A2  &  A3 \\    
-		\hline
-		Symmetrisch &                                                		false    &     false    &     false   \\  
-		Niet Nul Elementen  &                                        2500     &     3796       &   10000   \\  
-		Dichtheid Niet-Nul Elementen &						1      &       0.0949   &     1 \\
-		Diagonaal      &                                             false     &    false    &     false     \\
-		Bovendriehoeksmatrix  &                                      false    &     false    &     false   \\  
-		Benedendriekhoeksmatrix   &                                  false     &    false     &    false    \\ 
-		Positief Definiet  &                                         false    &     false    &     false  \\   
-		Grootte &                                                    50x50     &    200x200   &    100x100   \\
-		Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
-		Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
-		Relatieve Fout van LU-ontbinding     &                       0.00017143  &  1.045e-10   &  0.0004529 \\
-		Relatieve Fout van LU-ontbinding met optimale pivotering &   1.7038e-12   &  7.4734e-14   & 8.0894e-14\\
-		Relatieve Fout van grams1   &                                7.2077e-08  &  4.3999e-12 &   2.1215e-11\\
-		Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8947e-11\\
-		Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0317e-13\\
-		Tijd van inverteren     &                                    0.002186   &   0.0011653   &  0.00014025\\
-		Tijd van LU-ontbinding   &                                   0.0092702  &   0.013029   &   0.00063263\\
-		Tijd van LU-ontbinding met optimale pivotering  &            0.0076139    & 0.0059729   &  0.00075088\\
-		Tijd van grams1    &                                         0.0086477   &  0.017648   &   0.0016073 \\
-		Tijd van grams2   &                                          0.0060483  &   0.021805    &  0.0029001 \\
-		Tijd van qr   &                                              0.001141    &  0.00062225  &  0.00023713 
+			
+			Eigenschappen &	 A1  &  A2  &  A3 \\    
+			\hline
+			Symmetrisch &                                                		false    &     false    &     false   \\  
+			Niet Nul Elementen  &                                        2500     &     3796       &   10000   \\  
+			Dichtheid Niet-Nul Elementen &						1      &       0.0949   &     1 \\
+			Diagonaal      &                                             false     &    false    &     false     \\
+			Bovendriehoeksmatrix  &                                      false    &     false    &     false   \\  
+			Benedendriekhoeksmatrix   &                                  false     &    false     &    false    \\ 
+			Positief Definiet  &                                         false    &     false    &     false  \\   
+			Grootte &                                                    50x50     &    200x200   &    100x100   \\
+			Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
+			Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
+			Relatieve Fout van LU-ontbinding     &                       0.00017143  &  1.045e-10   &  0.0004529 \\
+			Relatieve Fout van LU-ontbinding met optimale pivotering &   1.7038e-12   &  7.4734e-14   & 8.0894e-14\\
+			Relatieve Fout van grams1   &                                7.2077e-08  &  4.3999e-12 &   2.1215e-11\\
+			Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8947e-11\\
+			Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0317e-13\\
+			Tijd van inverteren     &                                    0.002186   &   0.0011653   &  0.00014025\\
+			Tijd van LU-ontbinding   &                                   0.0092702  &   0.013029   &   0.00063263\\
+			Tijd van LU-ontbinding met optimale pivotering  &            0.0076139    & 0.0059729   &  0.00075088\\
+			Tijd van grams1    &                                         0.0086477   &  0.017648   &   0.0016073 \\
+			Tijd van grams2   &                                          0.0060483  &   0.021805    &  0.0029001 \\
+			Tijd van qr   &                                              0.001141    &  0.00062225  &  0.00023713 
 		\end{tabular}
-	\caption{Tabel drv\_solve.m}\end{table}
+		\caption{Tabel drv\_solve.m}\end{table}
 	
 	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
 	\section{Het probleem}

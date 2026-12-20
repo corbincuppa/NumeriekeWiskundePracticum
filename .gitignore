@@ -1,2 +1,12 @@
 
 *.asv
+
+# LaTeX hulpbestanden
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+Verslag/Verslag_NLA_Dehtiar_Vozianu.pdf
