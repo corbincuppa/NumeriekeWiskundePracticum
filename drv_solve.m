@@ -1,9 +1,9 @@
-load("/Users/vozianuadelina/NWPracticum/data2.mat")
+load("data2.mat")
 
 % structuur
 symm1 = issymmetric(A1);     % symmetrisch?
 nonzeroel1 = nnz(A1);        % #niet-nul elem?
-sparse1 = issparse(A1);      % sparse?
+sparse1 = nnz(A1)/numel(A1);      % sparse?
 diag1 = isdiag(A1);          % diagonaal?
 upper1 = istriu(A1);         % bovendriehoeks?
 lower1 = istril(A1);         % benedendriehoeks?
@@ -13,7 +13,7 @@ posdef1 = (p == 0);            % positief definiet?
 
 symm2 = issymmetric(A2);
 nonzeroel2 = nnz(A2);
-sparse2 = issparse(A2);
+sparse2 = nnz(A2)/numel(A2);
 diag2 = isdiag(A2);          
 upper2 = istriu(A2);         
 lower2 = istril(A2);         
@@ -22,7 +22,7 @@ posdef2 = (p == 0);
 
 symm3 = issymmetric(A3);
 nonzeroel3 = nnz(A3);
-sparse3 = issparse(A3);
+sparse3 = nnz(A3)/numel(A3);
 diag3 = isdiag(A3);          
 upper3 = istriu(A3);         
 lower3 = istril(A3);         
@@ -160,7 +160,7 @@ matrix = [symm1 symm2 symm3;
     t_grams2_1 t_grams2_2 t_grams2_3; 
     t_qr_1 t_qr_2 t_qr_3];
 table  = array2table(matrix, VariableNames=["A1" "A2" "A3"], ...
-    RowNames=["Symmetrisch" "Niet Nul Elementen" "Sparse" "Diagonaal" ...
+    RowNames=["Symmetrisch" "Niet Nul Elementen" "Dichteheid niet-nul elementen" "Diagonaal" ...
     "Bovendriehoeksmatrix" "Benedendriekhoeksmatrix" "Positief Definiet"...
     "Grootte" "Conditiegetal" "Relatieve Fout van inverteren" "Relatieve Fout van LU-ontbinding" ...
     "Relatieve Fout van LU-ontbinding met optimale pivotering" "Relatieve Fout van grams1" ...

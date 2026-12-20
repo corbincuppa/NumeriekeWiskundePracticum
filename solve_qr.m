@@ -1,6 +1,14 @@
 function [x] = solve_qr(A, b)
-%SOLVE_QE Summary of this function goes here
-%   Detailed explanation goes here
+%SOLVE_QR 
+% Los het stelsel Ax = b op a.d.h.v. QR-ontbinding met de ingebouwde
+% commando qr().
+% Input:
+%   A               de matrix A
+%   b               de matrix b
+%
+% Output:
+%   x               de oplossing van het stelse Ax = b via
+%                       QR-factorisatie
 arguments (Input)
     A
     b

@@ -2,6 +2,10 @@
 
 \usepackage[dutch]{babel}
 \usepackage{listings}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
 
 \lstset{ % zodat lst trema's kan lezen en code comments juist printen 
 	literate=
@@ -10,7 +14,7 @@
 	{Ö}{{\"O}}1 {Ë}{{\"E}}1
 }
 
-\title{Verslag Practicum}
+\title{Methodes voor het oplossen van stelsels van lineaire vergelijkingen}
 \subtitle{Numerieke Lineaire Algebra}
 \author{Daria Dehtiar, Adelina Vozianu}
 \emailaddress{adelina.vozianu@student.kuleuven.be, daria.dehtiar@student.kuleuven.be}
@@ -33,72 +37,174 @@
 	\tableofcontents
 	
 	\chapter*{Inleiding}
-	Inleidende tekst.
+	In dit practicum zullen we meerdere methodes om stelsels van lineaire vergelijkingen op te lossen bestuderen en vergelijken. Zulke lineaire vergelijkingen gaan als volgt: gegeven een matrix $A \in \mathbb{C}^{nxn}$ en een vector $b \in \mathbb{C}^{nx1}$, vind de vector $x$ waarvoor geldt dat $Ax = b$. Methodes die aan bod zullen komen zijn onderandere de QR-factorisatie als alternatief voor de LU-ontbinding. Het probleem van ingebouwde commando \texttt{inv()} te gebruiken in plaats van de \texttt{backslash-operator $\backslash$} zal ook besproken worden, met aandacht voor het correct gebruiken van commando's. Verder zullen we de kleinstekwadratenbenadering voor het fitten van een veeltterm met optimale graad door een gegeven dataset als toepassing op de QR-ontbinding zien. Deze veelterm wordt een model van de gegeven dataset gemoemd, en er wordt geëisd dat deze zo goed mogelijk het onderliggende systeem benadert, maar ook zo simpel mogelijk blijft.
 	
 	\chapter{Klassieke methodes: inverteren en LU-ontbinding}
+	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie. We gaan het dan afsluiten met een alternatief voor LU-ontbinding, namelijk QR-factorisatie.
+	
 	\section{Nadelen van expliciete inversie}
-	% MOET AANSLUITENDE TEXT IZIJN
 	De \texttt{inv()} commando inverteert een gegeven vierkante matrix A. Om geen numerieke nauwkeurigheid te verliezen, is het best om de \texttt{backslash-operator $\backslash$} te benutten. 
-	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op.
+	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op. Bovendien, kiest deze zelf de meest geschikte factorisatie, om zo nauwkeuriger en sneller uitgevoerd te worden.
 	
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
-	\lstinputlisting{../solve_inv.m} 
+	\ref{solve_inv}
+	
 	\section{LU-ontbinding}
-	\lstinputlisting{../solve_lu.m} 
-	\lstinputlisting{../solve_lu_pivot.m} 
+	
+	
+	Bij een LU-factorisatie wordt een matrix $A$ ontbonden als $A = LU$, met $L$
+	een benedendriehoeksmatrix en $U$ een bovendriehoeksmatrix. Wanneer
+	rij-omwisselingen nodig zijn (partiële pivotering), verloopt de ontbinding via
+	elementaire rij-operaties en krijgt men $PA = LU$, met $P$ een
+	permutatiematrix. Het stelsel $Ax = b$ is dan equivalent met $LUx = Pb$, dat
+	in twee stappen wordt opgelost:
+	\begin{enumerate}
+		\item Los $Ly = Pb$ op naar $y$ (voorwaartse substitutie);
+		\item Los $Ux = y$ op naar $x$ (achterwaartse substitutie).
+	\end{enumerate}
+	
+	In onze \texttt{solve\_lu.m}\ref{solve_lu} code gebruiken we deze techniek. Hierbij gebruiken we geen optimale pivotering, wat wilt zeggen dat we als spil-element het eerste niet-nul element kiezen. In de \texttt{solve\_lu.m}\ref{solve_lu_pivot} code maken we wel gebruik hiervan, dus als spil-element kiezen we de grootste niet-nul element in plaats van de eerste. 
+	
 	
 	\section{QR-ontbinding}
-	\lstinputlisting{../solve_qr.m}
+	
+	
+	
+	% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	Bij een (volledige) QR-ontbinding maakt men gebruik van unitaire matrices. Voor een unitaire
+	matrix $Q$ geldt dat $Q^{-1} = Q^{*}$, waarbij $Q^{*} = QT$ de hermitisch toegevoegde matrix is van $Q$, i.e.
+	de getransponeerde matrix van Q waarvan elk element vervangen werd door zijn complex toege-
+	voegde. De matrix $R$ is een bovendriehoeksmatrix. Indien men dus beschikt over een ontbinding
+	$A = QR$, dan kan men het stelsel $Ax = b$ oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$. Er zijn heel wat verschillende methodes om een QR-decompositie te berekenen.
+	De meest gekende manier is het Gram-Schmidt orthonormalisatieproces. Deze methode werd
+	uitgebreid behandeld in de cursus lineaire algebra. Algoritmes 1 en 2 zijn twee verschillende
+	algoritmes de gebruikt kunnen worden om de Gram-Schmidt procedure uit te voeren. Indien
+	deze (afrondings)foutloos uitgevoerd worden, leveren deze beiden dezelfde oplossing. In deze
+	algoritmes gebruiken we volgende notatie: de matrix A bevat de elementen aij of in een andere
+	notatie de kolommen als vectoren in aj . Beide algoritmes geven als output matrices Q en R die
+	samen de QR-ontbinding van A vormen. De .* operator staat voor het hermitisch toegevoegde.
+	% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	
+	Bij een (volledige) QR-ontbinding $A = QR$ maakt men gebruik van een unitaire
+	matrix $Q$ en een bovendriehoeksmatrix $R$. Voor een unitaire matrix geldt
+	$Q^{-1} = Q^{*}$, waarbij $Q^{*}$ de hermitisch toegevoegde van $Q$ is: de
+	getransponeerde matrix waarvan elk element vervangen wordt door zijn complex
+	geconjugeerde. Met een ontbinding $A = QR$ kan men het stelsel $Ax = b$
+	oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$. 
+	
+	\ref{solve_qr}
 	
 	\chapter{QR-factorisatie met Gram-Schmidt}
 	
+	Er bestaan verschillende methodes om een QR-ontbinding te berekenen. De
+	bekendste is het Gram-Schmidt-orthonormalisatieproces, dat uitgebreid
+	behandeld werd in de cursus lineaire algebra. Algoritmes~\ref{alg:gs1}
+	en~\ref{alg:gs2} zijn twee varianten die gebruikt kunnen worden om dit proces
+	uit te voeren. Zonder afrondingsfouten leveren beide dezelfde oplossing. In
+	beide algoritmes bevat de matrix $A$ de elementen $a_{ij}$, of in een andere
+	notatie de kolommen $a_j$ als vectoren. De uitvoer bestaat uit de matrices $Q$
+	en $R$, die samen de QR-ontbinding van $A$ vormen. De notatie $q_i^{*}$ staat
+	voor de hermitisch toegevoegde van $q_i$. De eerste algortime \ref{alg:gs1} wordt geïmplementeerd in code-bestand \texttt{grams1.m} \ref{grams1} en de tweede \ref{alg:gs2} in code-bestand \texttt{grams2.m} \ref{grams2}.
+	
+	\begin{algorithm}
+		\caption{Gram-Schmidt Orthonormalisatie (1).}
+		\label{alg:gs1}
+		\begin{algorithmic}
+			\For{$j = 1$ \textbf{to} $n$}
+			\State $v_j \gets a_j$
+			\EndFor
+			\For{$i = 1$ \textbf{to} $n$}
+			\State $r_{ii} \gets \|v_i\|_2$
+			\State $q_i \gets v_i / r_{ii}$
+			\For{$j = i+1$ \textbf{to} $n$}
+			\State $r_{ij} \gets q_i^{*} \cdot v_j$
+			\State $v_j \gets v_j - r_{ij} q_i$
+			\EndFor
+			\EndFor
+		\end{algorithmic}
+	\end{algorithm}
+	
+	\begin{algorithm}
+		\caption{Gram-Schmidt Orthonormalisatie (2).}
+		\label{alg:gs2}
+		\begin{algorithmic}
+			\For{$j = 1$ \textbf{to} $n$}
+			\State $v_j \gets a_j$
+			\For{$i = 1$ \textbf{to} $j-1$}
+			\State $r_{ij} \gets q_i^{*} \cdot a_j$
+			\State $v_j \gets v_j - r_{ij} q_i$
+			\EndFor
+			\State $r_{jj} \gets \|v_j\|_2$
+			\State $q_j \gets v_j / r_{jj}$
+			\EndFor
+		\end{algorithmic}
+	\end{algorithm}
+	
 	\section{Van Gram-Schmidt naar het oplossen van stelsels}
-	\lstinputlisting{../grams1.m}
-	\lstinputlisting{../grams2.m}
-	\lstinputlisting{../solve_grams1.m}
-	\lstinputlisting{../solve_grams2.m}
+	
+	Met behulp van de twee algoritmes kunnen we stelsel van lineaire vergelijkingen oplossen \ref{solve_grams1}  \ref{solve_grams2}. Hierbij wordt de Gram-Schmidt Orthonormalisatieprocèdé toegepast op een gegeven matrix $A$ en vector $b$. We krijgen hieruit unitaire matrix $Q$ en bovendriehoeksmatrix $R$. We berekenen eerst $Q^{*}b$ die we gelijkstellen aan $Rx$, uit deze gelijkheid willen we de oplossingsvector $x$ bepalen, dit doen we door te zeggen dat $y = Q^{*}b$ en daarna achterwaartse substitutie toe te passen. Zoals de bestandsnamen suggereren, wordt in \texttt{solve\_grams1.m} het eerste algoritme \ref{alg:gs1} van Gram-Schmidt gebruikt en in \texttt{solve\_grams2.m} de tweede \ref{alg:gs1}.
 	
 	\section{Numerieke stabiliteit van beide varianten}
 	
 	% code?
 	
 	\chapter{Experimentele vergelijking van de oplossingsmethodes}
-	\lstinputlisting{../drv_solve.m}
 	
-	\begin{tabular}[c]{l*{6}{c}r}
+	Nu we zes verschillende methodes gezien hebben voor het oplossen van stelsels van lineaire vergelijkingen, kunnen we ze vergelijken op basis van snelheid, nauwkeurigheid en structuur van de gegeven data.
+	In het tabel \ref{tabel} zien we de gestructureerde output van de \texttt{dr\_solve.m} script \ref{drv_solve} die deze vergelijking helpt nastaven. 
 	
-	Eigenschappen &	 A1  &  A2  &  A3 \\    
-	\hline
-	Symmetrisch &                                                		false    &     false    &     false   \\  
-	Niet Nul Elementen  &                                        2500     &     3796       &   10000   \\  
-	Sparse &                                                     false     &    false     &    false    \\ 
-	Diagonaal      &                                             false     &    false    &     false     \\
-	Bovendriehoeksmatrix  &                                      false    &     false    &     false   \\  
-	Benedendriekhoeksmatrix                                     false     &    false     &    false    \\ 
-	Positief Definiet  &                                         false    &     false    &     false  \\   
-	Grootte &                                                    50x50     &    200x200   &    100x100   \\
-	Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
-	Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
-	Relatieve Fout van LU-ontbinding     &                       0.00017143  &  1.045e-10   &  0.0004529 \\
-	Relatieve Fout van LU-ontbinding met optimale pivotering &   1.7038e-12   &  7.4734e-14   & 8.0894e-14\\
-	Relatieve Fout van grams1   &                                7.2077e-08  &  4.3999e-12 &   2.1215e-11\\
-	Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8947e-11\\
-	Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0317e-13\\
-	Tijd van inverteren     &                                    0.002186   &   0.0011653   &  0.00014025\\
-	Tijd van LU-ontbinding   &                                   0.0092702  &   0.013029   &   0.00063263\\
-	Tijd van LU-ontbinding met optimale pivotering  &            0.0076139    & 0.0059729   &  0.00075088\\
-	Tijd van grams1    &                                         0.0086477   &  0.017648   &   0.0016073 \\
-	Tijd van grams2   &                                          0.0060483  &   0.021805    &  0.0029001 \\
-	Tijd van qr   &                                              0.001141    &  0.00062225  &  0.00023713
-	\end{tabular}
+	Laat ons de structuur van de drie matrices $A1, A2$ en $A3$ onderzoeken. Er is geen één matrix dat symmetrisch, diagonaal, bovendriehoeksmatrix of benedendriekhoeksmatrix is. Sinds er ook geen één van de drie positief definiet is, omdat ze niet symmetrisch zijn, zouden we de cholesky-factorisatie hier niet op kunnen toepassen. Verder zien we dat $A1$ en $A3$ alleen maar niet-nul element bevatten terwijl $A2$ maar $9.5\%$ niet-nul elementen heeft met 3796 niet-nul elementen van de totale aantal 40 000 elementen. Zo'n matrix noemen we sparse of in het Nederlands, ijl. Sinds A2 een ijle matrix is, zouden de functies sneller uitgevoerd worden als deze door matlab zelf als sparse opgeslagen zou worden. De functies $ \backslash{}$ en \texttt{chol()} doen dit automatisch.
+	
+	We zien dat elke matrix 2 keer groter is dan de vorige, in stijgende volgorde is dit dus $A1$ met grootte 50x50, $A3$ die 100x100 is en $A2$ met 200x200. We zouden kunnen denken dat de grootte van de matrix een invloed zou hebben op de snelheid en of nauwkeurigheid van de gebruikte techniek, echter zien we iets anders: de relatieve fout heeft hier impact in de plaats. Laten we  $A2$ bekijken, deze is de grootste maar heeft het kleinste conditiegetal van $1,27 * 10^{3}$   vergeleken met $7,24 * 10^{4}$ en $7,28 * 10^{3}$ van $A1$ en $A3$ respectivelijk. De relatieve fouten voor de inverteren techniek is $1,20 * 10^{-12}$, $5.96 * 10^{-14}$ en $1,20 * 10^{-13}$  voor $A1$ en $A3$ respectivelijk. We ondervinden dat $A2$ de kleinste fout ondervindt, te volgen uit het feit dat deze het kleinste conditiegetal van de drie matrices heeft. In het algemeen heeft deze oplossingsmethode wel redelijk kleine fouten. 
+	
+	Vervolgens, de relatieve fouten voor LU-ontbinding zonder pivotering verschillen sterk van elkaar, $A1$ en $A3$ krijgen fouten van orde $10^{-4}$ terwijl $A2$ een fout van orde $10^{-10}$ heeft. Dit betekent dat de LU-factorisatie kleinere fouten ondervindt bij grotere matrices, en grotere fouten bij kleine matrices. Dit schaalt duidelijk niet. Bovendien zijn deze de grootste realatieve fouten van alle methodes. LU-ontbinding blijkt eerder slecht te zijn. 
+	Verder uit het tabel te zien is dat pivotering een vrij groot verschil maakt. Hier zien we fouten van orde $10^{-12}$, $10^{-14}$ en $10^{-14}$, met de relatieve fouten van $A2$ en $A3$ dus gelijkaardig. Dit is nu meer betrouwbaar en vertoont kleine fouten in het algemeen. Fouten die naast de ijlheid dan ook de conditiegetallen verantwoorden. We beschouwen LU-factorisatie met optimale pivotering nauwkeuriger te zijn.
+	
+	Nu het oplossen via QR-ontbinding. We zullen eerst naar de twee algoritmes kijken. 
+	Ze vertonen gelijkaardige fouten tot elkaar. Het oplossen volgens de eerste algortime \ref{alg:gs1} heeft fouten van orde $10^{-8}$, $10^{-12}$ en $10^{-11}$, en de tweede algortime \ref{alg:g2} $10^{-8}$, $10^{-11}$ en $10^{-11}$, met alleen de relatieve fout van de ijle matrix verschillend. We beschouwen ze allebei minder nauwkeurig. Dit kan verantwoord worden door het feit dat zoals de methodes van LU-ontbinding, deze functies waren zelf geïmplementeerd, en hebben dus meerdere uitvoeringsstappen die meer fouten kunnen introduceren en propageren. 
+	
+	Ten slotte hebben we het techniek van QR-factorisatie aan de hand van de inbouwde functie \texttt{qr()}. Hier zien we kleinere fouten dan de zelf-geïmplementeerde algoritmes met relatieve fouten van orde $10^{-12}$, $10^{-13}$ en $10^{-13}$ voor $A1$ en $A3$ respectivelijk. We zien deze als een van onze beste methodes, hierbij met één van de kleinste fouten.
+	
+	
+	TIJD!!!!!!!
+		
+	\begin{table}
+		\label{tabel}
+		\begin{tabular}[c]{lccc}
+		
+		Eigenschappen &	 A1  &  A2  &  A3 \\    
+		\hline
+		Symmetrisch &                                                		false    &     false    &     false   \\  
+		Niet Nul Elementen  &                                        2500     &     3796       &   10000   \\  
+		Dichtheid Niet-Nul Elementen &						1      &       0.0949   &     1 \\
+		Diagonaal      &                                             false     &    false    &     false     \\
+		Bovendriehoeksmatrix  &                                      false    &     false    &     false   \\  
+		Benedendriekhoeksmatrix   &                                  false     &    false     &    false    \\ 
+		Positief Definiet  &                                         false    &     false    &     false  \\   
+		Grootte &                                                    50x50     &    200x200   &    100x100   \\
+		Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
+		Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
+		Relatieve Fout van LU-ontbinding     &                       0.00017143  &  1.045e-10   &  0.0004529 \\
+		Relatieve Fout van LU-ontbinding met optimale pivotering &   1.7038e-12   &  7.4734e-14   & 8.0894e-14\\
+		Relatieve Fout van grams1   &                                7.2077e-08  &  4.3999e-12 &   2.1215e-11\\
+		Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8947e-11\\
+		Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0317e-13\\
+		Tijd van inverteren     &                                    0.002186   &   0.0011653   &  0.00014025\\
+		Tijd van LU-ontbinding   &                                   0.0092702  &   0.013029   &   0.00063263\\
+		Tijd van LU-ontbinding met optimale pivotering  &            0.0076139    & 0.0059729   &  0.00075088\\
+		Tijd van grams1    &                                         0.0086477   &  0.017648   &   0.0016073 \\
+		Tijd van grams2   &                                          0.0060483  &   0.021805    &  0.0029001 \\
+		Tijd van qr   &                                              0.001141    &  0.00062225  &  0.00023713 
+		\end{tabular}
+	\caption{Tabel drv\_solve.m}\end{table}
 	
 	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
 	\section{Het probleem}
 	\section{Normaalvergelijkingen}
-	\lstinputlisting{../kkb_normaalvgl.m}
+	\ref{kkb_normaalvgl}
 	
 	\section{QR-factorisatie}
-	\lstinputlisting{../kkb_qr.m}
+	\ref{kkb_qr}
 	
 	\section{Conditie van de normaalvergelijkingen}
 	
@@ -107,22 +213,40 @@
 	
 	Bij een te hoge graad kunnen de kolommen van A bijna lineair onafhankelijk zijn. Sinds het conditiegetal van een matrix A wordt gegeven door $k(A) = \frac{\sigma_{max}}{\sigma_{min}}$ met $\sigma_{max}$ de maximale eigenwaarden van A en $\sigma_{min}$ de minimale, is het simpel om te zien dat de conditie van de normaalvergelijkingen gegeven wordt door $k(A^{T}A) = \frac{\sigma_{max}^{2}}{\sigma_{min}^{2}}$. Dit is het kwadraat van het conditiegetal van $A$. Daardoor is $A^{T}A$
 	mogelijk niet meer positief definiet, waardoor de
-	\texttt{choleskyfactorisatie} kan mislukken, sinds positief definiet zijn een voldoende waarde is hiervoor.
+	\texttt{choleskyfactorisatie} kan mislukken, sinds positief definiet zijn een voldoende voorwaarde is hiervoor.
 	
-	\lstinputlisting{../te_hoge_graad_normaalvgl.m} %maybe not?
+	\ref{te_hoge_graad_normaalvgl}
 	
 	\chapter{Bepaling van de optimale graad van de benaderende veelterm}
 	\section{Onder- en overfitting}
-	\lstinputlisting{../te_lage_hoge_graad.m} 
+	\ref{te__lage_hoge_graad}
 	
 	\section{De kwaliteitsmaat}
-	\lstinputlisting{../drv_optimal.m} 
+	\ref{drv_optimal}
 	
 	\section{Stopcriterium}
 	Met data4.mat zien we dat chol een p>0 heeft vanaf graad 11 en onze code geeft aan dat graad 10 de optimale graad is. 
+	\ref{kkb_polyfit_optimal}
 	
 	\chapter*{Besluit}
 	Afsluitende tekst.
+	
+	\chapter*{Appendix}
+	\lstinputlisting[label={solve_inv},caption={Het oplossen van stelsels via ingebouwde commando \texttt{inv()}}, language={Matlab}]{../solve_inv.m} 
+	\lstinputlisting[label={solve_lu},caption={Het oplossen van stelsels via LU-ontbinding}, language={Matlab}]{../solve_lu.m} 
+	\lstinputlisting[label={solve_lu_pivot},caption={Het oplossen van stelsels via LU-ontbinding met optimale pivotering}, language={Matlab}]{../solve_lu_pivot.m} 
+	\lstinputlisting[label={solve_qr},caption={Het oplossen van stelsels via QR-ontbinding met ingebouwde functie \texttt{qr()}}, language={Matlab}]{../solve_qr.m}
+	\lstinputlisting[label={grams1},caption={Het Gram-Schmidt Otrhonormalisatie procede algoritme 1}, language={Matlab}]{../grams1.m}
+	\lstinputlisting[label={grams2},caption={Het Gram-Schmidt Otrhonormalisatie procede algoritme 2}, language={Matlab}]{../grams2.m}
+	\lstinputlisting[label={solve_grams1},caption={Het oplossen van stelsels via QR-ontbinding a.d.h.v. de Gram-Schmidt Orthonormalisatie procede algoritme 1}, language={Matlab}]{../solve_grams1.m}
+	\lstinputlisting[label={solve_grams2},caption={Het oplossen van stelsels via QR-ontbinding a.d.h.v. de Gram-Schmidt Orthonormalisatie procede algoritme 2}, language={Matlab}]{../solve_grams2.m}
+	\lstinputlisting[label={drv_solve},caption={Experimentele vergelijking van de oplossingsmethodes}, language={Matlab}]{../drv_solve.m}
+	\lstinputlisting[label={kkb_normaalvgl},caption={Code voor het fitten van een model a.d.h.v. het oplossen van de normaalvergelijkingen}, language={Matlab}]{../kkb_normaalvgl.m}
+	\lstinputlisting[label={kkb_qr},caption={Code voor het fitten van een model a.d.h.v. QR-factorisatie}, language={Matlab}]{../kkb_qr.m}
+	\lstinputlisting[label={te_hoge_graad_normaalvgl},caption={Code voor invloed van te hoge graad van de veelterm op conditie}, language={Matlab}]{../te_hoge_graad_normaalvgl.m}
+	\lstinputlisting[label={te__lage_hoge_graad},caption={Code voor grafiek met graad van de benaderende veelterm}, language={Matlab}]{../te_lage_hoge_graad.m} 
+	\lstinputlisting[label={drv_optimal},caption={Code voor grafiek epsilon in functie van graad}, language={Matlab}]{../drv_optimal.m} 
+	\lstinputlisting[label={kkb_polyfit_optimal},caption={Code }, language={Matlab}]{../kkb_polyfit_optimal.m} 
 	
 	\bibliographystyle{unsrt}
 	\bibliography{bibliografieNW}

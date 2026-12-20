@@ -1,4 +1,4 @@
-% Opdracht 11: te lage en te hoge graad van de benaderende veelterm.
+% Opdracht 11: te hoge graad van de benaderende veelterm.
 
 load("data3.mat");
 

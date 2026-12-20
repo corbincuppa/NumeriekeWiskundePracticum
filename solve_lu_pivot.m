@@ -1,6 +1,6 @@
 function [x] = solve_lu_pivot(A, b)
-%SOLVE_LU_PIVOT Het stelsel Ax = b oplossen adhv LU-ontbinding via optimale
-%pivotering.
+%SOLVE_LU_PIVOT 
+% Het stelsel Ax = b oplossen adhv LU-ontbinding via optimale pivotering.
 % Input:
 %   A               de matrix A
 %   b               de matrix b
