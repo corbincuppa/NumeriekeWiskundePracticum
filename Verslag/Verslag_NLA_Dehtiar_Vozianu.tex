@@ -161,7 +161,7 @@
 	Verder uit het tabel te zien is dat pivotering een vrij groot verschil maakt. Hier zien we fouten van orde $10^{-12}$, $10^{-14}$ en $10^{-14}$, met de relatieve fouten van $A2$ en $A3$ dus gelijkaardig. Dit is nu meer betrouwbaar en vertoont kleine fouten in het algemeen. Fouten die naast de ijlheid dan ook de conditiegetallen verantwoorden. We beschouwen LU-factorisatie met optimale pivotering nauwkeuriger te zijn.
 	
 	Nu het oplossen via QR-ontbinding. We zullen eerst naar de twee algoritmes kijken. 
-	Ze vertonen gelijkaardige fouten tot elkaar. Het oplossen volgens de eerste algortime \ref{alg:gs1} heeft fouten van orde $10^{-8}$, $10^{-12}$ en $10^{-11}$, en de tweede algortime \ref{alg:g2} $10^{-8}$, $10^{-11}$ en $10^{-11}$, met alleen de relatieve fout van de ijle matrix verschillend. We beschouwen ze allebei minder nauwkeurig. Dit kan verantwoord worden door het feit dat zoals de methodes van LU-ontbinding, deze functies waren zelf geïmplementeerd, en hebben dus meerdere uitvoeringsstappen die meer fouten kunnen introduceren en propageren. 
+	Ze vertonen gelijkaardige fouten tot elkaar. Het oplossen volgens de eerste algortime \ref{alg:gs1} heeft fouten van orde $10^{-8}$, $10^{-12}$ en $10^{-11}$, en de tweede algortime \ref{alg:gs2} $10^{-8}$, $10^{-11}$ en $10^{-11}$, met alleen de relatieve fout van de ijle matrix verschillend. We beschouwen ze allebei minder nauwkeurig. Dit kan verantwoord worden door het feit dat zoals de methodes van LU-ontbinding, deze functies waren zelf geïmplementeerd, en hebben dus meerdere uitvoeringsstappen die meer fouten kunnen introduceren en propageren. 
 	
 	Ten slotte hebben we het techniek van QR-factorisatie aan de hand van de inbouwde functie \texttt{qr()}. Hier zien we kleinere fouten dan de zelf-geïmplementeerde algoritmes met relatieve fouten van orde $10^{-12}$, $10^{-13}$ en $10^{-13}$ voor $A1$ en $A3$ respectivelijk. We zien deze als een van onze beste methodes, hierbij met één van de kleinste fouten.
 	
@@ -184,17 +184,17 @@
 		Grootte &                                                    50x50     &    200x200   &    100x100   \\
 		Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
 		Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
-		Relatieve Fout van LU-ontbinding     &                       0.00017143  &  1.045e-10   &  0.0004529 \\
-		Relatieve Fout van LU-ontbinding met optimale pivotering &   1.7038e-12   &  7.4734e-14   & 8.0894e-14\\
-		Relatieve Fout van grams1   &                                7.2077e-08  &  4.3999e-12 &   2.1215e-11\\
-		Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8947e-11\\
-		Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0317e-13\\
-		Tijd van inverteren     &                                    0.002186   &   0.0011653   &  0.00014025\\
-		Tijd van LU-ontbinding   &                                   0.0092702  &   0.013029   &   0.00063263\\
-		Tijd van LU-ontbinding met optimale pivotering  &            0.0076139    & 0.0059729   &  0.00075088\\
-		Tijd van grams1    &                                         0.0086477   &  0.017648   &   0.0016073 \\
-		Tijd van grams2   &                                          0.0060483  &   0.021805    &  0.0029001 \\
-		Tijd van qr   &                                              0.001141    &  0.00062225  &  0.00023713 
+		Relatieve Fout van LU-ontbinding     &                       8.6741    &    6.0465    &    5.623 \\    
+		Relatieve Fout van LU-ontbinding met optimale pivotering  &  14.3303   &    6.11833   &    4.28633\\
+		Relatieve Fout van grams1   &                                7.2077e-08  &  4.4003e-12 &   2.1215e-11\\
+		Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8948e-11\\
+		Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0391e-13\\
+		Gemiddelde tijd van inverteren            &                   "4.6266e-05"   & "0.00027268" &   "8.5554e-05" \\
+		Gemiddelde tijd van LU-ontbinding        &                    "0.00010396"  &  "0.0028781"  &   "0.00042817" \\
+		Gemiddelde tijd van LU-ontbinding met optimale pivotering  &  "9.8229e-05"   & "0.0029094"    & "0.00042197" \\
+		Gemiddelde tijd van grams1        &                           "0.00019269"  &   "0.0056122"  &   "0.00091522" \\
+		Gemiddelde tijd van grams2         &                          "0.00020409" &   "0.0056712"    & "0.00096383" \\
+		Gemiddelde tijd van qr          &                             "5.5984e-05"  &  "0.0005333"  &   "0.00018324" \\
 		\end{tabular}
 	\caption{Tabel drv\_solve.m}\end{table}
 	

@@ -18,5 +18,5 @@ end
 
 [Q, R] = grams2(A);
 y = Q' * b;
-x = R \ y
+x = R \ y;
 end
