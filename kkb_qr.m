@@ -26,6 +26,6 @@ b = y;
 [Q, R] = qr(A, 0);
 % Rx = Q'b
 y = Q' * b; % Rx = y
-coeffs = asubst([R, y]); % x = coeffs = R^-1 Q^* b
+coeffs = R \ y; % x = coeffs = R^-1 Q^* b
 x = flipud(coeffs).';
 end

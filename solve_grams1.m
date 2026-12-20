@@ -19,6 +19,6 @@ end
 [Q, R] = grams1(A);
 %Rx = Q^* b
 y = Q' * b;
-x = asubst([R, y]);
+x = R \ y;
 
 end

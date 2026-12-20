@@ -20,5 +20,5 @@ end
 
 [Q, R] = qr(A, 0);
 y = Q' * b;
-x = asubst([R, y]);
+x = R \ y;
 end

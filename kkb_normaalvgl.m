@@ -27,11 +27,9 @@ r = A' * y;
 
 R = chol(M);
 
-G = [R', r];
-z = vsubst(G);
+z = R' \ r; 
 
-F = [R, z];
-x = asubst(F);
+x = R \ z;
 
 x = flip(x).';
 end

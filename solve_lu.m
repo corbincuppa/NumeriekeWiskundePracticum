@@ -20,5 +20,7 @@ arguments (Output)
 end
 
 G = gauss1([A,b]);
-x = asubst(G);
+A = G(:, 1:end-2);
+b = G(:, end-2:end-1);
+x = A\b;
 end
