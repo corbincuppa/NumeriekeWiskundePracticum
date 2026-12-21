@@ -25,7 +25,7 @@ end
 % Voor elke graad, vergelijk waarden (zie stopconditie) om n te bepalen
 m = numel(x); % aantal elementen
 
-eps = 1.64024*exp(-14); % stopconditie
+eps = 1.64024e-14; % stopconditie
 
 coeff = polyfit(x, y, 1);
 f_vorige = polyval(coeff,x);
@@ -39,6 +39,6 @@ for i = 2:m-1
     f_vorige = f_nieuwe;
 end
 c = coeff;
-n = i;
+n = i-1;
 
 end

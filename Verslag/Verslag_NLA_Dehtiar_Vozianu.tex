@@ -6,6 +6,9 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{graphicx}
 
 \lstset{ % zodat lst trema's kan lezen en code comments juist printen 
 	literate=
@@ -42,9 +45,49 @@
 	\chapter{Klassieke methodes: inverteren en LU-ontbinding}
 	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie. We gaan het dan afsluiten met een alternatief voor LU-ontbinding, namelijk QR-factorisatie.
 	
-	\section{Nadelen van expliciete inversie}
-	De \texttt{inv()} commando inverteert een gegeven vierkante matrix A. Om geen numerieke nauwkeurigheid te verliezen, is het best om de \texttt{backslash-operator $\backslash$} te benutten. 
-	Dit omdat de \texttt{inv()} commando zoals hierboven vermeld, de compleet inverse van de gegeven matrix berekent en daarna om \texttt{x} te bepalen, moet er vermenigvuldigd worden met vector \texttt{b}. \texttt{inv()} vereist dus meerdere operaties. De berekeningen voor de inverse veroorzaken afrondingsfouten (floating-point errors) en die worden daarna gepropageerd met nog de vermenigvuldigingen die ook zelf afrondingsfouten veroorzaken. De \texttt{backslash-operator} doet maar één operatie en lost het lineair stelsel \texttt{Ax = b} direct op. Bovendien, kiest deze zelf de meest geschikte factorisatie, om zo nauwkeuriger en sneller uitgevoerd te worden.
+	\section{Nadelen van expliciete inversie} \label{chap:inv}
+	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere
+	matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om
+	eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. In de numerieke
+	praktijk is dit echter zelden een goede keuze~\cite{matlab_inv}, om twee
+	redenen.
+	
+	Ten eerste is het duurder. Om de inverse te berekenen, zoekt men de
+	$(n,n)$-matrix $X = A^{-1}$ waarvoor
+	\begin{equation}
+		AX = I_{n,n} = \left[ E_1, E_2, \ldots, E_n \right],
+	\end{equation}
+	met $E_j$ de $j$-de kolom van de eenheidsmatrix. De $j$-de kolom $x_j$
+	van $X$ is dus de oplossing van het stelsel $Ax_j = E_j$. Het inverteren
+	van een matrix vraagt bijgevolg evenveel werk als het gelijktijdig
+	oplossen van $n$ stelsels van $n$ vergelijkingen.
+	
+	MATLAB volgt dezelfde aanpak: het lost $AX = I$ op en gebruikt daarvoor
+	een LU-factorisatie om de $n$ stelsels op te lossen~\cite{matlab_inv}.
+	Het oplossen van \'e\'en stelsel op die manier kost voor grote $n$
+	ongeveer $n^3/3$ vermenigvuldigingen en evenveel optellingen.
+	Voor $n$ stelsels tegelijk loopt dit op tot ongeveer $4n^3/3$
+	van elk. Expliciet inverteren vraagt dus ongeveer vier keer zoveel werk,
+	terwijl we maar \'e\'en stelsel willen oplossen.
+	
+	Ten tweede is het resultaat minder betrouwbaar. De berekeningen voor de
+	inverse veroorzaken afrondingsfouten (\textit{floating-point errors}), en
+	die worden daarna gepropageerd door de vermenigvuldiging met $b$, die zelf
+	ook afrondingsfouten veroorzaakt. Een voorbeeld in de
+	MATLAB-documentatie~\cite{matlab_inv} met een slecht geconditioneerde
+	matrix toont het verschil: de fout op $x$ is bij beide methodes
+	vergelijkbaar, maar het residu $\|Ax - b\|$ is bij de backslash-operator
+	vele grootteordes kleiner.
+	
+	De backslash-operator (\texttt{\textbackslash}, of de functie
+	\texttt{mldivide}) lost het stelsel op zonder de inverse te berekenen. Hij
+	onderzoekt eerst de structuur van $A$, bijvoorbeeld of de matrix
+	driehoekig, symmetrisch of rechthoekig is, en kiest op basis daarvan zelf
+	het meest geschikte algoritme. Het volledige beslissingsschema is terug
+	te vinden in de MATLAB-documentatie~\cite{matlab_mldivide}. Zo vermijdt
+	de backslash-operator overbodige bewerkingen en benut hij de structuur
+	van de matrix, wat hem in het algemeen zowel sneller als betrouwbaarder
+	maakt dan \texttt{inv}.
 	
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
 	\ref{solve_inv}
@@ -63,7 +106,7 @@
 		\item Los $Ux = y$ op naar $x$ (achterwaartse substitutie).
 	\end{enumerate}
 	
-	In onze \texttt{solve\_lu.m}\ref{solve_lu} code gebruiken we deze techniek. Hierbij gebruiken we geen optimale pivotering, wat wilt zeggen dat we als spil-element het eerste niet-nul element kiezen. In de \texttt{solve\_lu.m}\ref{solve_lu_pivot} code maken we wel gebruik hiervan, dus als spil-element kiezen we de grootste niet-nul element in plaats van de eerste. 
+	In onze \texttt{solve\_lu.m}\ref{solve_lu} code gebruiken we deze techniek. Hierbij gebruiken we geen optimale pivotering, wat wilt zeggen dat we als spil-element het eerste niet-nul element kiezen. In de \texttt{solve\_lu\_pivot.m}\ref{solve_lu_pivot} code maken we wel gebruik hiervan, dus als spil-element kiezen we de grootste niet-nul element in plaats van de eerste. 
 	
 	
 	\section{QR-ontbinding}
@@ -142,7 +185,7 @@
 	
 	\section{Van Gram-Schmidt naar het oplossen van stelsels}
 	
-	Met behulp van de twee algoritmes kunnen we stelsel van lineaire vergelijkingen oplossen \ref{solve_grams1}  \ref{solve_grams2}. Hierbij wordt de Gram-Schmidt Orthonormalisatieprocèdé toegepast op een gegeven matrix $A$ en vector $b$. We krijgen hieruit unitaire matrix $Q$ en bovendriehoeksmatrix $R$. We berekenen eerst $Q^{*}b$ die we gelijkstellen aan $Rx$, uit deze gelijkheid willen we de oplossingsvector $x$ bepalen, dit doen we door te zeggen dat $y = Q^{*}b$ en daarna achterwaartse substitutie toe te passen. Zoals de bestandsnamen suggereren, wordt in \texttt{solve\_grams1.m} het eerste algoritme \ref{alg:gs1} van Gram-Schmidt gebruikt en in \texttt{solve\_grams2.m} de tweede \ref{alg:gs1}.
+	Met behulp van de twee algoritmes kunnen we stelsel van lineaire vergelijkingen oplossen \ref{solve_grams1}  \ref{solve_grams2}. Hierbij wordt de Gram-Schmidt Orthonormalisatieprocèdé toegepast op een gegeven matrix $A$ en vector $b$. We krijgen hieruit unitaire matrix $Q$ en bovendriehoeksmatrix $R$. We berekenen eerst $Q^{*}b$ die we gelijkstellen aan $Rx$, uit deze gelijkheid willen we de oplossingsvector $x$ bepalen, dit doen we door te zeggen dat $y = Q^{*}b$ en daarna achterwaartse substitutie toe te passen. Zoals de bestandsnamen suggereren, wordt in \texttt{solve\_grams1.m} het eerste algoritme \ref{alg:gs1} van Gram-Schmidt gebruikt en in \texttt{solve\_grams2.m} de tweede \ref{alg:gs2}.
 	
 	\section{Numerieke stabiliteit van beide varianten}
 	
@@ -150,53 +193,191 @@
 	
 	\chapter{Experimentele vergelijking van de oplossingsmethodes}
 	
-	Nu we zes verschillende methodes gezien hebben voor het oplossen van stelsels van lineaire vergelijkingen, kunnen we ze vergelijken op basis van snelheid, nauwkeurigheid en structuur van de gegeven data.
-	In het tabel \ref{tabel} zien we de gestructureerde output van de \texttt{dr\_solve.m} script \ref{drv_solve} die deze vergelijking helpt nastaven. 
+Nu we zes methodes gezien hebben om stelsels van lineaire vergelijkingen op te
+lossen, kunnen we ze vergelijken op basis van nauwkeurigheid, snelheid en de
+structuur van de gegeven data. Tabel~\ref{tab:resultaten} toont de output van het
+script \texttt{drv\_solve.m} (zie appendix~\ref{drv_solve}), waarop deze
+vergelijking gebaseerd is.
+
+%\paragraph{Structuur van de matrices.}
+Geen enkele van de matrices $A_1$, $A_2$ en $A_3$ is symmetrisch, diagonaal,
+boven- of benedendriehoeksmatrix. Omdat ze niet symmetrisch zijn, zijn ze ook
+niet positief definiet, waardoor de choleskyfactorisatie hier niet toepasbaar is.
+$A_1$ en $A_3$ zijn volledig gevuld: alle 2500 respectievelijk 10\,000 elementen
+zijn verschillend van nul. $A_2$ heeft daarentegen slechts 3796 van de 40\,000
+elementen (ongeveer $9{,}5\,\%$) verschillend van nul. Zo'n matrix noemen we
+ijl (Engels: \emph{sparse}). Omdat $A_2$ hier als gewone matrix is opgeslagen
+(\texttt{issparse} geeft \texttt{false}), wordt er geen gebruik gemaakt van de
+ijlheid. Zou $A_2$ met \texttt{sparse(A2)} in sparse-formaat opgeslagen worden,
+dan zouden \texttt{\textbackslash} en \texttt{chol()} daar automatisch gebruik van
+maken.
+
+%\paragraph{Invloed van de grootte en het conditiegetal.}
+Elke matrix is twee keer groter dan de vorige: $A_1$ is $50\times 50$, $A_3$ is
+$100\times 100$ en $A_2$ is $200\times 200$. Toch bepaalt de grootte de
+nauwkeurigheid niet, het conditiegetal wel. $A_2$ is de grootste matrix maar
+heeft het kleinste conditiegetal ($1{,}27\cdot 10^{3}$), tegenover
+$7{,}24\cdot 10^{4}$ voor $A_1$ en $7{,}28\cdot 10^{3}$ voor $A_3$.
+
+%\paragraph{Inverteren.}
+Laat ons de methode van inverteren bekijken. De relatieve fouten zijn $1{,}20\cdot 10^{-12}$, $5{,}96\cdot 10^{-14}$ en
+$2{,}00\cdot 10^{-13}$ voor $A_1$, $A_2$ en $A_3$ respectievelijk. $A_2$ heeft dus
+de kleinste fout, in overeenstemming met het kleinste conditiegetal. In het
+algemeen zijn de fouten bij deze methode klein.
+
+%\paragraph{LU-ontbinding.}
+Onze volgende methode is de LU-factorisatie. Zonder pivotering verschillen de relatieve fouten sterk: voor $A_1$ en $A_3$ zijn
+ze van orde $10^{-4}$ ($1{,}71\cdot 10^{-4}$ en $4{,}51\cdot 10^{-4}$), voor $A_2$
+van orde $10^{-10}$ ($1{,}03\cdot 10^{-10}$). Dit zijn veruit de grootste fouten
+van alle methodes, ook al zijn de conditiegetallen matig. Dat wijst erop dat de
+eliminatie zonder pivotering zelf instabiel is: als spil wordt het eerste
+niet-nul element genomen, ook als dat erg klein is, waardoor de afrondingsfouten
+sterk aangroeien. MATLAB waarschuwt dan ook dat de matrix $U$ bijna singulier is
+($\text{RCOND}\approx 2\cdot 10^{-20}$). We beschouwen LU-ontbinding zonder
+pivotering daarom als onbetrouwbaar.
+
+Met optimale pivotering verbetert de nauwkeurigheid sterk: de fouten worden
+$1{,}70\cdot 10^{-12}$, $7{,}44\cdot 10^{-14}$ en $8{,}03\cdot 10^{-14}$. Dit is
+een verbetering van vier tot zelfs acht ordes van grootte, en de fouten zijn nu
+vergelijkbaar met die van inverteren. Ook hier heeft $A_2$ de kleinste fout, wat
+past bij het kleinste conditiegetal. Pivotering is dus essentieel.
+
+%\paragraph{QR-ontbinding via Gram-Schmidt.}
+Verder bekijken we QR-onbinding. De twee zelfgeïmplementeerde algoritmes (Algoritme~\ref{alg:gs1} en
+Algoritme~\ref{alg:gs2}) geven fouten van dezelfde orde: $7{,}21\cdot 10^{-8}$,
+$4{,}40\cdot 10^{-12}$ en $2{,}12\cdot 10^{-11}$ voor het eerste, en
+$2{,}87\cdot 10^{-8}$, $1{,}23\cdot 10^{-11}$ en $7{,}89\cdot 10^{-11}$ voor het
+tweede. Het eerste algoritme is iets nauwkeuriger voor $A_2$ en $A_3$, het
+tweede voor $A_1$, dus er is geen duidelijk betere algoritme. Beide zijn merkbaar minder
+nauwkeurig dan inverteren en LU met pivotering, vooral bij $A_1$, de matrix met
+het grootste conditiegetal. Dat is te verwachten: bij Gram-Schmidt gaat de
+orthogonaliteit van de berekende kolommen van $Q$ verloren naarmate $A$ slechter
+geconditioneerd is.
+
+%\paragraph{QR-ontbinding via \texttt{qr()}.}
+Met de ingebouwde functie zijn de fouten $2{,}12\cdot 10^{-12}$,
+$1{,}10\cdot 10^{-13}$ en $2{,}04\cdot 10^{-13}$, een stuk kleiner dan bij de Gram-Schmidt-algoritmes. Deze methode is stabiel (ze gebruikt
+orthogonale transformaties) en behoort tot de nauwkeurigste.
+
+%\paragraph{Rekentijd.}
+De rekentijd stijgt duidelijk met de grootte: $A_2$ ($200\times 200$) is voor elke
+methode het traagst en $A_1$ ($50\times 50$) het snelst. Laat ons dus alleen de kleinste en grooste matrix vergelijken in de tijd. De ingebouwde methodes
+zijn het snelst: \texttt{qr()} ($5{,}78\cdot 10^{-5}$ s voor $A_1$ en
+$5{,}58\cdot 10^{-4}$ s voor $A_2$) en inverteren ($3{,}14\cdot 10^{-5}$ s en
+$2{,}74\cdot 10^{-4}$ s). De LU-factorisaties zijn trager
+($8{,}20\cdot 10^{-5}$ s en $2{,}47\cdot 10^{-3}$ s zonder pivotering,
+$6{,}80\cdot 10^{-5}$ s en $2{,}45\cdot 10^{-3}$ s met pivotering), en pivotering
+kost dus nauwelijks extra tijd. De Gram-Schmidt-algoritmes zijn het traagst
+($1{,}77\cdot 10^{-4}$ s en $5{,}59\cdot 10^{-3}$ s voor het eerste algoritme),
+ongeveer twee tot drie keer trager dan LU. Dit verschil is deels te verklaren
+doordat de ingebouwde functies gecompileerd zijn, terwijl de andere methodes uit
+zelfgeschreven lussen bestaan, en deels doordat Gram-Schmidt meer bewerkingen
+vraagt. Omdat $A_2$ als gewone matrix is opgeslagen, wordt de ijlheid niet
+benut en volgt de rekentijd enkel de grootte.
+
+%\paragraph{Besluit.}
+LU met pivotering en \texttt{qr()} zijn de beste keuzes: ze zijn nauwkeurig en
+(voor \texttt{qr()}) snel. Inverteren is hier ook nauwkeurig en snel, maar
+doorgaans niet aan te raden omdat het duurder en minder stabiel is voor grotere
+of slechter geconditioneerde matrices. LU zonder pivotering is onbetrouwbaar en
+de Gram-Schmidt-algoritmes zijn zowel trager als minder
+nauwkeurig.
 	
-	Laat ons de structuur van de drie matrices $A1, A2$ en $A3$ onderzoeken. Er is geen één matrix dat symmetrisch, diagonaal, bovendriehoeksmatrix of benedendriekhoeksmatrix is. Sinds er ook geen één van de drie positief definiet is, omdat ze niet symmetrisch zijn, zouden we de cholesky-factorisatie hier niet op kunnen toepassen. Verder zien we dat $A1$ en $A3$ alleen maar niet-nul element bevatten terwijl $A2$ maar $9.5\%$ niet-nul elementen heeft met 3796 niet-nul elementen van de totale aantal 40 000 elementen. Zo'n matrix noemen we sparse of in het Nederlands, ijl. Sinds A2 een ijle matrix is, zouden de functies sneller uitgevoerd worden als deze door matlab zelf als sparse opgeslagen zou worden. De functies $ \backslash{}$ en \texttt{chol()} doen dit automatisch.
 	
-	We zien dat elke matrix 2 keer groter is dan de vorige, in stijgende volgorde is dit dus $A1$ met grootte 50x50, $A3$ die 100x100 is en $A2$ met 200x200. We zouden kunnen denken dat de grootte van de matrix een invloed zou hebben op de snelheid en of nauwkeurigheid van de gebruikte techniek, echter zien we iets anders: de relatieve fout heeft hier impact in de plaats. Laten we  $A2$ bekijken, deze is de grootste maar heeft het kleinste conditiegetal van $1,27 * 10^{3}$   vergeleken met $7,24 * 10^{4}$ en $7,28 * 10^{3}$ van $A1$ en $A3$ respectivelijk. De relatieve fouten voor de inverteren techniek is $1,20 * 10^{-12}$, $5.96 * 10^{-14}$ en $1,20 * 10^{-13}$  voor $A1$ en $A3$ respectivelijk. We ondervinden dat $A2$ de kleinste fout ondervindt, te volgen uit het feit dat deze het kleinste conditiegetal van de drie matrices heeft. In het algemeen heeft deze oplossingsmethode wel redelijk kleine fouten. 
+	Naast de nauwkeurigheid vergelijken we de methodes ook op rekentijd. De getallen in
+	Tabel~\ref{tab:resultaten} zijn gemiddelden over $N=100$ uitvoeringen van de
+	solver, gemeten met \texttt{tic} en \texttt{toc}. Omdat het om gemiddelden van zeer korte
+	tijden gaat (soms minder dan $10^{-4}$\,s), zijn kleine verschillen tussen methodes niet
+	betrouwbaar. We trekken enkel conclusies uit verschillen van een factor twee of meer.
 	
-	Vervolgens, de relatieve fouten voor LU-ontbinding zonder pivotering verschillen sterk van elkaar, $A1$ en $A3$ krijgen fouten van orde $10^{-4}$ terwijl $A2$ een fout van orde $10^{-10}$ heeft. Dit betekent dat de LU-factorisatie kleinere fouten ondervindt bij grotere matrices, en grotere fouten bij kleine matrices. Dit schaalt duidelijk niet. Bovendien zijn deze de grootste realatieve fouten van alle methodes. LU-ontbinding blijkt eerder slecht te zijn. 
-	Verder uit het tabel te zien is dat pivotering een vrij groot verschil maakt. Hier zien we fouten van orde $10^{-12}$, $10^{-14}$ en $10^{-14}$, met de relatieve fouten van $A2$ en $A3$ dus gelijkaardig. Dit is nu meer betrouwbaar en vertoont kleine fouten in het algemeen. Fouten die naast de ijlheid dan ook de conditiegetallen verantwoorden. We beschouwen LU-factorisatie met optimale pivotering nauwkeuriger te zijn.
+	Voor elke methode stijgt de rekentijd met de grootte van de matrix, in tegenstelling tot
+	de relatieve fout, die door het conditiegetal bepaald werd. $A_1$ ($50\times50$) is steeds
+	het snelst, dan $A_3$ ($100\times100$) en tot slot $A_2$ ($200\times200$). Bij
+	verdubbeling van de grootte verwachten we voor een directe methode een factor van
+	ongeveer $8$ (het aantal bewerkingen groeit als $n^3$). De gemeten factoren zijn kleiner
+	bij de kleine matrices: voor het eerste Gram-Schmidt-algoritme is de tijd van $A_1$ naar
+	$A_3$ ongeveer $5$ keer groter ($1{,}77\cdot10^{-4}$\,s naar $8{,}94\cdot10^{-4}$\,s) en van
+	$A_3$ naar $A_2$ ongeveer $6$ keer groter ($5{,}59\cdot10^{-3}$\,s). Bij kleine matrices
+	weegt de vaste overhead per aanroep (functieaanroep, geheugen reserveren) nog
+	mee, waardoor de theoretische schaling pas bij grotere matrices zichtbaar wordt. Omdat
+	$A_2$ als gewone matrix is opgeslagen, wordt haar ijlheid niet benut, en volgt de
+	rekentijd enkel de grootte.
 	
-	Nu het oplossen via QR-ontbinding. We zullen eerst naar de twee algoritmes kijken. 
-	Ze vertonen gelijkaardige fouten tot elkaar. Het oplossen volgens de eerste algortime \ref{alg:gs1} heeft fouten van orde $10^{-8}$, $10^{-12}$ en $10^{-11}$, en de tweede algortime \ref{alg:gs2} $10^{-8}$, $10^{-11}$ en $10^{-11}$, met alleen de relatieve fout van de ijle matrix verschillend. We beschouwen ze allebei minder nauwkeurig. Dit kan verantwoord worden door het feit dat zoals de methodes van LU-ontbinding, deze functies waren zelf geïmplementeerd, en hebben dus meerdere uitvoeringsstappen die meer fouten kunnen introduceren en propageren. 
+	Inverteren is voor alle drie de matrices de snelste methode:
+	$3{,}14\cdot10^{-5}$\,s, $2{,}74\cdot10^{-4}$\,s en $7{,}93\cdot10^{-5}$\,s voor $A_1$,
+	$A_2$ en $A_3$ respectievelijk. Dit komt vooral doordat de ingebouwde functie
+	gecompileerde, sterk geoptimaliseerde code gebruikt. De nauwkeurigheid
+	is daarbij goed, maar inverteren is voor grotere of slechter geconditioneerde matrices
+	doorgaans niet aan te raden omdat het duurder en minder stabiel is, zoals aangebracht in Hoofdstuk 1, deel~\ref{chap:inv}.
 	
-	Ten slotte hebben we het techniek van QR-factorisatie aan de hand van de inbouwde functie \texttt{qr()}. Hier zien we kleinere fouten dan de zelf-geïmplementeerde algoritmes met relatieve fouten van orde $10^{-12}$, $10^{-13}$ en $10^{-13}$ voor $A1$ en $A3$ respectivelijk. We zien deze als een van onze beste methodes, hierbij met één van de kleinste fouten.
+	De ingebouwde \texttt{qr()} is de op één na snelste methode:
+	$5{,}78\cdot10^{-5}$\,s, $5{,}58\cdot10^{-4}$\,s en $1{,}81\cdot10^{-4}$\,s. Ze is ongeveer
+	twee keer trager dan inverteren, maar bij $A_2$ wel ongeveer $4{,}4$ keer sneller dan de  LU-ontbinding. Samen met de kleine relatieve fouten uit
+	Tabel~\ref{tab:resultaten} maakt dit \texttt{qr()} één van de beste methodes om te kiezen.
 	
+	De LU-ontbinding is trager:
+	$8{,}20\cdot10^{-5}$\,s, $2{,}47\cdot10^{-3}$\,s en $3{,}80\cdot10^{-4}$\,s zonder
+	pivotering, en $6{,}80\cdot10^{-5}$\,s, $2{,}45\cdot10^{-3}$\,s en $3{,}51\cdot10^{-4}$\,s met
+	pivotering. Het verschil tussen beide varianten is klein. Pivotering kost dus nauwelijks extra rekentijd, terwijl ze de
+	nauwkeurigheid met vier tot acht ordes van grootte verbetert. Dat maakt pivotering ook een goede keuze.
 	
-	TIJD!!!!!!!
-		
-	\begin{table}
-		\label{tabel}
-		\begin{tabular}[c]{lccc}
-		
-		Eigenschappen &	 A1  &  A2  &  A3 \\    
-		\hline
-		Symmetrisch &                                                		false    &     false    &     false   \\  
-		Niet Nul Elementen  &                                        2500     &     3796       &   10000   \\  
-		Dichtheid Niet-Nul Elementen &						1      &       0.0949   &     1 \\
-		Diagonaal      &                                             false     &    false    &     false     \\
-		Bovendriehoeksmatrix  &                                      false    &     false    &     false   \\  
-		Benedendriekhoeksmatrix   &                                  false     &    false     &    false    \\ 
-		Positief Definiet  &                                         false    &     false    &     false  \\   
-		Grootte &                                                    50x50     &    200x200   &    100x100   \\
-		Conditiegetal   &                                            72414.6251  &  1272.73499  &  7281.97971 \\
-		Relatieve Fout van inverteren   &                            1.1996e-12  &  5.9627e-14  &  1.9967e-13\\
-		Relatieve Fout van LU-ontbinding     &                       8.6741    &    6.0465    &    5.623 \\    
-		Relatieve Fout van LU-ontbinding met optimale pivotering  &  14.3303   &    6.11833   &    4.28633\\
-		Relatieve Fout van grams1   &                                7.2077e-08  &  4.4003e-12 &   2.1215e-11\\
-		Relatieve Fout van grams2  &                                 2.8715e-08  &  1.2304e-11  &  7.8948e-11\\
-		Relatieve Fout van qr   &                                    2.1174e-12  &  1.1072e-13  &  2.0391e-13\\
-		Gemiddelde tijd van inverteren            &                   "4.6266e-05"   & "0.00027268" &   "8.5554e-05" \\
-		Gemiddelde tijd van LU-ontbinding        &                    "0.00010396"  &  "0.0028781"  &   "0.00042817" \\
-		Gemiddelde tijd van LU-ontbinding met optimale pivotering  &  "9.8229e-05"   & "0.0029094"    & "0.00042197" \\
-		Gemiddelde tijd van grams1        &                           "0.00019269"  &   "0.0056122"  &   "0.00091522" \\
-		Gemiddelde tijd van grams2         &                          "0.00020409" &   "0.0056712"    & "0.00096383" \\
-		Gemiddelde tijd van qr          &                             "5.5984e-05"  &  "0.0005333"  &   "0.00018324" \\
+	De twee Gram-Schmidt-algoritmes zijn het traagst: $1{,}77\cdot10^{-4}$\,s,
+	$5{,}59\cdot10^{-3}$\,s en $8{,}94\cdot10^{-4}$\,s voor Algoritme~\ref{alg:gs1}, en
+	$1{,}81\cdot10^{-4}$\,s, $5{,}61\cdot10^{-3}$\,s en $8{,}90\cdot10^{-4}$\,s voor
+	Algoritme~\ref{alg:gs2}. Ze zijn ongeveer twee tot drie keer trager dan de LU-ontbinding.
+	Dat is te verwachten, want Gram-Schmidt vraagt ongeveer $2n^3$ bewerkingen tegenover
+	ongeveer $\tfrac{2}{3}n^3$ voor LU. De twee algoritmes hebben dezelfde complexiteit en hun
+	tijden verschillen nauwelijks, dus zoals bij relatieve fouten, is er geen duidelijk betere algoritme tegenover de andere.
+	
+	Het verschil tussen de ingebouwde functies en de algoritmes is deels te
+	verklaren door de implementatie: \texttt{inv} en \texttt{qr} zijn gecompileerd, terwijl onze
+	LU- en Gram-Schmidt-routines uit lussen bestaan die in MATLAB trager zijn. De vergelijking
+	zegt dus ook iets over de implementatie en niet enkel over het algoritme.
+	
+	Samengevat is de volgorde van snel naar traag: inverteren, \texttt{qr()},
+	LU met en zonder pivotering, en Gram-Schmidt. Als we tijd en nauwkeurigheid samen
+	beschouwen, zijn \texttt{qr()} en LU met pivotering de beste keuzes. Ze zijn nauwkeurig
+	en snel. Inverteren is hier ook snel en nauwkeurig, maar niet algemeen betrouwbaar.
+	LU zonder pivotering is niet bruikbaar door zijn grote fouten, en de
+	Gram-Schmidt-algoritmes zijn zowel het traagst als minder nauwkeurig.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Eigenschappen van de matrices en vergelijking van de oplossingsmethodes.}
+		\label{tab:resultaten}
+		\begin{tabular}{lccc}
+			\toprule
+			& $A_1$ & $A_2$ & $A_3$ \\
+			\midrule
+			\multicolumn{4}{l}{\textit{Structuur}} \\
+			Symmetrisch                  & nee & nee & nee \\
+			Niet-nulelementen            & 2500 & 3796 & 10000 \\
+			Dichtheid niet-nulelementen  & 1 & 0,0949 & 1 \\
+			Diagonaal                    & nee & nee & nee \\
+			Bovendriehoeksmatrix         & nee & nee & nee \\
+			Benedendriehoeksmatrix       & nee & nee & nee \\
+			Positief definiet            & nee & nee & nee \\
+			Grootte                      & $50\times 50$ & $200\times 200$ & $100\times 100$ \\
+			Conditiegetal                & 72415 & 1272,7 & 7282 \\
+			\midrule
+			\multicolumn{4}{l}{\textit{Relatieve fout}} \\
+			Inverteren                   & $1{,}1996\cdot 10^{-12}$ & $5{,}9627\cdot 10^{-14}$ & $1{,}9967\cdot 10^{-13}$ \\
+			LU-ontbinding                & $1{,}7073\cdot 10^{-4}$  & $1{,}0315\cdot 10^{-10}$ & $4{,}507\cdot 10^{-4}$   \\
+			LU met pivotering            & $1{,}7005\cdot 10^{-12}$ & $7{,}4444\cdot 10^{-14}$ & $8{,}0309\cdot 10^{-14}$ \\
+			Gram-Schmidt 1               & $7{,}2077\cdot 10^{-8}$  & $4{,}4003\cdot 10^{-12}$ & $2{,}1215\cdot 10^{-11}$ \\
+			Gram-Schmidt 2               & $2{,}8715\cdot 10^{-8}$  & $1{,}2304\cdot 10^{-11}$ & $7{,}8948\cdot 10^{-11}$ \\
+			QR                           & $2{,}1179\cdot 10^{-12}$ & $1{,}1027\cdot 10^{-13}$ & $2{,}0391\cdot 10^{-13}$ \\
+			\midrule
+			\multicolumn{4}{l}{\textit{Gemiddelde tijd (s)}} \\
+			Inverteren                   & $3{,}143\cdot 10^{-5}$   & $2{,}7368\cdot 10^{-4}$  & $7{,}9287\cdot 10^{-5}$  \\
+			LU-ontbinding                & $8{,}2013\cdot 10^{-5}$  & $2{,}468\cdot 10^{-3}$   & $3{,}7966\cdot 10^{-4}$  \\
+			LU met pivotering            & $6{,}7982\cdot 10^{-5}$  & $2{,}4475\cdot 10^{-3}$  & $3{,}5096\cdot 10^{-4}$  \\
+			Gram-Schmidt 1               & $1{,}7687\cdot 10^{-4}$  & $5{,}5861\cdot 10^{-3}$  & $8{,}9361\cdot 10^{-4}$  \\
+			Gram-Schmidt 2               & $1{,}8063\cdot 10^{-4}$  & $5{,}6101\cdot 10^{-3}$  & $8{,}9022\cdot 10^{-4}$  \\
+			QR                           & $5{,}7804\cdot 10^{-5}$  & $5{,}5846\cdot 10^{-4}$  & $1{,}8141\cdot 10^{-4}$  \\
+			\bottomrule
 		\end{tabular}
-	\caption{Tabel drv\_solve.m}\end{table}
+	\end{table}
 	
 	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
 	\section{Het probleem}
@@ -206,27 +387,122 @@
 	\section{QR-factorisatie}
 	\ref{kkb_qr}
 	
-	\section{Conditie van de normaalvergelijkingen}
+	\section{Conditie van de normaalvergelijkingen}	
 	
-	Is $\sigma_{min}$ = 0, dan bestaat er een v $\neq$ 0 met Av = 0. De kolommen zijn dan lineair afhankelijk en A is singulier. %%%% MAKE TEXT TODO
-	Is $\sigma_{min}$ heel klein, dan zijn de kolommen bijna lineair afhankelijk en is $k(A^{T}A) = \frac{\sigma_{max}^{2}}{\sigma_{min}^{2}}$ groot. Dat is wat er bij jou gebeurt bij een te hoge graad.
+	Bij het benaderen van data door een veelterm van graad $n$ lossen we in de zin van de kleinste kwadraten $A\mathbf{c}\approx\mathbf{y}$ op, met $A$ de Vandermonde-matrix met kolommen $1, x, x^2, \dots, x^n$ en $\mathbf{c}$ de coëfficiënten. De normaalvergelijkingen $A^TA\,\mathbf{c}=A^T\mathbf{y}$ worden in \texttt{kkb\_normaalvgl} (appendix~\ref{kkb_normaalvgl}) opgelost met een choleskyfactorisatie van $M=A^TA$. Het script \texttt{te\_hoge\_graad\_normaalvgl.m} (appendix~\ref{te_hoge_graad_normaalvgl}) berekent voor elke graad de conditiegetallen $\kappa_2(A)$ en $\kappa_2(M)$ en controleert met \texttt{[\textasciitilde, p] = chol(M)} of de factorisatie lukt ($p=0$) of niet ($p>0$).
 	
-	Bij een te hoge graad kunnen de kolommen van A bijna lineair onafhankelijk zijn. Sinds het conditiegetal van een matrix A wordt gegeven door $k(A) = \frac{\sigma_{max}}{\sigma_{min}}$ met $\sigma_{max}$ de maximale eigenwaarden van A en $\sigma_{min}$ de minimale, is het simpel om te zien dat de conditie van de normaalvergelijkingen gegeven wordt door $k(A^{T}A) = \frac{\sigma_{max}^{2}}{\sigma_{min}^{2}}$. Dit is het kwadraat van het conditiegetal van $A$. Daardoor is $A^{T}A$
-	mogelijk niet meer positief definiet, waardoor de
-	\texttt{choleskyfactorisatie} kan mislukken, sinds positief definiet zijn een voldoende voorwaarde is hiervoor.
+	Het conditiegetal van een matrix $A$ in de 2-norm is $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$, met $\sigma_{\max}$ en $\sigma_{\min}$ de grootste en kleinste singuliere waarde van $A$. Is $\sigma_{\min}=0$, dan bestaat er een $v\neq 0$ met $Av=0$: de kolommen zijn lineair afhankelijk en $A$ is singulier. Is $\sigma_{\min}$ heel klein, dan zijn de kolommen bijna lineair afhankelijk en is $\kappa_2(A)$ groot. Dat gebeurt bij een te hoge graad, omdat hoge machten van $x$ sterk op elkaar lijken.
 	
-	\ref{te_hoge_graad_normaalvgl}
+	Uit de singuliere-waardenontbinding $A=U\Sigma V^T$ volgt $A^TA=V\Sigma^T\Sigma V^T$. %https://people.cs.kuleuven.be/~dirk.nuyens/tadv/handouts/swo.pdf
+	 De singuliere waarden van $A^TA$ zijn dus $\sigma_i^2$, zodat
+	\begin{equation}
+		\kappa_2(A^TA)=\frac{\sigma_{\max}^2}{\sigma_{\min}^2}=\kappa_2(A)^2 .
+	\end{equation}
+	De conditie van de normaalvergelijkingen is dus het kwadraat van het conditiegetal van $A$. Dit zien we in Tabel~\ref{tab:hoge_graad}: bij graad 10 in \texttt{data3} is $\kappa_2(A)=1{,}16\cdot10^{8}$, dus $\kappa_2(A)^2\approx1{,}35\cdot10^{16}$, en berekend is $\kappa_2(M)=1{,}39\cdot10^{16}$.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Conditiegetallen en resultaat van \texttt{chol} voor enkele graden.}
+		\label{tab:hoge_graad}
+		\begin{tabular}{llccc}
+			\toprule
+			Dataset & Graad $n$ & $\kappa_2(A)$ & $\kappa_2(M)$ & $p$ \\
+			\midrule
+			\texttt{data3} & 5  & $3{,}14\cdot10^{3}$  & $9{,}85\cdot10^{6}$  & 0  \\
+			& 10 & $1{,}16\cdot10^{8}$  & $1{,}39\cdot10^{16}$ & 0  \\
+			& 11 & $3{,}93\cdot10^{7}$  & $3{,}11\cdot10^{17}$ & 12 \\
+			\midrule
+			\texttt{data4} & 5  & $3{,}55\cdot10^{3}$  & $1{,}26\cdot10^{7}$  & 0  \\
+			& 12 & $6{,}79\cdot10^{8}$  & $7{,}85\cdot10^{19}$ & 0  \\
+			& 13 & $3{,}96\cdot10^{9}$  & $5{,}69\cdot10^{17}$ & 13 \\
+			& 50 & $2{,}84\cdot10^{19}$ & $1{,}68\cdot10^{19}$ & 13 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	De choleskyfactorisatie bestaat enkel als $M$ positief definiet is. In exacte rekenkunde is $A^TA$ dat zolang $A$ volle kolomrang heeft, maar door de grote conditie kan $M$ numeriek niet meer positief definiet zijn. Bij $\kappa_2(M)\gtrsim 1/\varepsilon_{\text{mach}}\approx10^{16}$ is $M$ niet meer van een singuliere matrix te onderscheiden, en de afrondingsfouten kunnen ervoor zorgen dat \texttt{chol} een wortel van een negatief getal of nul moet nemen. De factorisatie mislukt dan.
+	
+	In de uitvoer zien we dit als volgt. In \texttt{data3} (11 datapunten) lukt \texttt{chol} nog tot en met graad 10, de hoogste graad die \texttt{kkb\_normaalvgl} toelaat. Daar ligt $\kappa_2(M)$ net op de grens, dus de factorisatie slaagt maar het resultaat is onbetrouwbaar. In \texttt{data4} (50 datapunten) mislukt \texttt{chol} vanaf graad 13, ruim voor het aantal datapunten bereikt wordt. Een geslaagde factorisatie ($p=0$) garandeert dus geen betrouwbare coëfficiënten, en $1/\varepsilon_{\text{mach}}$ is een richtwaarde en geen scherpe drempel. Voorbij ongeveer $10^{16}$ zijn bovendien ook de berekende conditiegetallen zelf niet meer betrouwbaar, omdat ze door afrondingsfouten bepaald worden.
+	
+	Een betere aanpak is de kleinstekwadratenoplossing rechtstreeks uit $A$ te berekenen met een QR-factorisatie. Dan wordt $A^TA$ nooit gevormd en bepaalt $\kappa_2(A)$ in plaats van $\kappa_2(A)^2$ de nauwkeurigheid.
 	
 	\chapter{Bepaling van de optimale graad van de benaderende veelterm}
 	\section{Onder- en overfitting}
-	\ref{te__lage_hoge_graad}
+	\ref{te_lage_hoge_graad}
+	
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=0.85\textwidth]{Figure_lage_hoge.png}
+		\caption{Benaderende veeltermen van een te lage graad 1 en een te hoge graad m-1}
+		\label{fig:lage_hoge}
+	\end{figure}
 	
 	\section{De kwaliteitsmaat}
 	\ref{drv_optimal}
 	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.85\textwidth]{Figure_drv_optimal.png}
+		\caption{Verschil $\epsilon_i=\|F_i-F_{i+1}\|$ tussen opeenvolgende benaderingen in
+			functie van de graad $i$.}
+		\label{fig:elleboog}
+	\end{figure}
+	
 	\section{Stopcriterium}
-	Met data4.mat zien we dat chol een p>0 heeft vanaf graad 11 en onze code geeft aan dat graad 10 de optimale graad is. 
-	\ref{kkb_polyfit_optimal}
+	
+	Voor een graad $i$ noemen we $F_i=(y_i(x_1),\dots,y_i(x_m))^T$ de functiewaarden van de
+	benaderende veelterm $y_i$ in de datapunten en
+	\begin{equation}
+		\epsilon_i=\|F_i-F_{i+1}\|_2
+	\end{equation}
+	het verschil tussen twee opeenvolgende benaderingen. Figuur~\ref{fig:elleboog} toont
+	$\epsilon_i$ voor \texttt{data4} (50 datapunten), berekend met \texttt{polyfit} en met een
+	QR-factorisatie (\texttt{kkb\_qr}).
+	
+	De curve heeft drie gebieden. Tot graad 16 daalt $\epsilon_i$ regelmatig van ongeveer $10$
+	naar $10^{-13}$. %Elke extra graad voegt hier echte structuur toe, en \texttt{polyfit} en \texttt{kkb\_qr} vallen samen. 
+	Vanaf graad 17 stagneert $\epsilon_i$ op ongeveer
+	$10^{-14}$, de elleboog, deze nemen we ook als tolerantie. Dat is het niveau van de afrondingsfouten: een extra graad
+	verandert de benadering niet meer merkbaar. Vanaf ongeveer graad 30 stijgt $\epsilon_i$
+	opnieuw, tot ongeveer $2\cdot10^{-10}$ bij \texttt{polyfit} en $10^{-11}$ bij
+	\texttt{kkb\_qr}. De benaderingen verschillen dan opnieuw, niet door nieuwe informatie in
+	de data, maar doordat de Vandermonde-matrix zo slecht geconditioneerd is
+	(Opdracht~11) dat afrondingsfouten het resultaat bepalen. \texttt{polyfit} lijdt hier meer
+	onder dan de QR-aanpak.
+	
+%\textbf{Stopcriterium.} 
+We verhogen de graad $i$ tot
+\begin{equation}
+	\|F_i-F_{i-1}\|_2\le\text{tol},
+\end{equation}
+met $\text{tol}= 1.64024e-14$, afgelezen uit het elleboog in
+Figuur~\ref{fig:elleboog}. Zodra het criterium vervuld is, hebben we gevonden dat de
+overgang van graad $i-1$ naar graad $i$ de benadering niet meer merkbaar verandert.
+Als optimale graad nemen we daarom $n=i-1$. De functie
+\texttt{kkb\_polyfit\_optimal} (appendix~\ref{kkb_polyfit_optimal}) berekent voor
+$i=2,3,\dots,m-1$ de coëfficiënten met \texttt{polyfit}, evalueert ze met
+\texttt{polyval} en geeft $n=i-1$ met de bijhorende coëfficiënten terug.
+
+%\textbf{Resultaat.} 
+Voor \texttt{data4} stopt de lus bij $i=18$, want
+$\|F_{18}-F_{17}\|=\epsilon_{17}$ ligt al op het ruisniveau. We rapporteren daarom
+$n=17$, wat overeenkomt met het begin van het plateau in Figuur~\ref{fig:elleboog}.
+	
+	Er zijn meerdere goede keuzes als stop criterium, maar waarom is deze dan één van die goede keuzes? Onze gekozen tolerantie van $1.64024e-14$ hebben we met de elleboog-methode gevonden. 
+	
+	%\textbf{Nadelen.}
+	Dit criterium heeft ook wel zijn nadelen. De drempel is met het oog uit een grafiek gekozen en hangt af van de schaal van $y$ en van $i$. Een relatieve drempel $\|F_i-F_{i-1}\|/\|F_i\|$ zou algemener zijn. Het plateau schommelt tussen ongeveer $10^{-14}$ en $10^{-13}$. De gekozen graad is daardoor gevoelig voor de drempel: een iets andere waarde geeft 17 of een veel hogere graad. De uitkomst is dus niet uniek, en graad 17 en 18 zijn even goed.
+	Bovendien, kijkt het criterium enkel naar twee opeenvolgende graden en kan door toeval
+	vroeg of laat vervuld zijn. Een controle over meerdere graden zou robuuster zijn.
+	Verder is het op \texttt{data4} afgesteld en moet voor andere data opnieuw bepaald worden.
+
+	
+	%\textbf{Besluit.} 
+	Om kort te herhalen: een hogere graad geeft niet automatisch een betere benadering. Voorbij
+	graad 17 verandert de benadering niet meer merkbaar, en bij hoge graden domineren
+	afrondingsfouten. Het stopcriterium op het verschil tussen opeenvolgende benaderingen
+	vindt deze grens automatisch en geeft voor \texttt{data4} de graad $n=17$. Die keuze is
+	redelijk maar niet uniek, want ze hangt af van de gekozen drempel.
 	
 	\chapter*{Besluit}
 	Afsluitende tekst.
@@ -244,7 +520,7 @@
 	\lstinputlisting[label={kkb_normaalvgl},caption={Code voor het fitten van een model a.d.h.v. het oplossen van de normaalvergelijkingen}, language={Matlab}]{../kkb_normaalvgl.m}
 	\lstinputlisting[label={kkb_qr},caption={Code voor het fitten van een model a.d.h.v. QR-factorisatie}, language={Matlab}]{../kkb_qr.m}
 	\lstinputlisting[label={te_hoge_graad_normaalvgl},caption={Code voor invloed van te hoge graad van de veelterm op conditie}, language={Matlab}]{../te_hoge_graad_normaalvgl.m}
-	\lstinputlisting[label={te__lage_hoge_graad},caption={Code voor grafiek met graad van de benaderende veelterm}, language={Matlab}]{../te_lage_hoge_graad.m} 
+	\lstinputlisting[label={te_lage_hoge_graad},caption={Code voor grafiek met graad van de benaderende veelterm}, language={Matlab}]{../te_lage_hoge_graad.m} 
 	\lstinputlisting[label={drv_optimal},caption={Code voor grafiek epsilon in functie van graad}, language={Matlab}]{../drv_optimal.m} 
 	\lstinputlisting[label={kkb_polyfit_optimal},caption={Code }, language={Matlab}]{../kkb_polyfit_optimal.m} 
 	

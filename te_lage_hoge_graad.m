@@ -7,7 +7,7 @@ xx = linspace(min(x), max(x), 1000);    % fijn rooster om de veeltermen te
                                         % plotten
 
 % Coëfficiënten van de benaderende veeltem
-c1 = polyfit(x, y, 1);      % te lage graad (=1)
+c1 = polyfit(x, y, 1);      % te lage graad (= 1)
 c2 = polyfit(x, y, m-1);    % te hoge graad (= m-1)
 
 % Waarden van de veeltermen op het fijne rooster
