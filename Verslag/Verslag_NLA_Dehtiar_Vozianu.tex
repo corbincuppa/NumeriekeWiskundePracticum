@@ -43,101 +43,84 @@
 	In dit practicum zullen we meerdere methodes om stelsels van lineaire vergelijkingen op te lossen bestuderen en vergelijken. Zulke lineaire vergelijkingen gaan als volgt: gegeven een matrix $A \in \mathbb{C}^{nxn}$ en een vector $b \in \mathbb{C}^{nx1}$, vind de vector $x$ waarvoor geldt dat $Ax = b$. Methodes die aan bod zullen komen zijn onderandere de QR-factorisatie als alternatief voor de LU-ontbinding. Het probleem van ingebouwde commando \texttt{inv()} te gebruiken in plaats van de \texttt{backslash-operator $\backslash$} zal ook besproken worden, met aandacht voor het correct gebruiken van commando's. Verder zullen we de kleinstekwadratenbenadering voor het fitten van een veeltterm met optimale graad door een gegeven dataset als toepassing op de QR-ontbinding zien. Deze veelterm wordt een model van de gegeven dataset gemoemd, en er wordt geëisd dat deze zo goed mogelijk het onderliggende systeem benadert, maar ook zo simpel mogelijk blijft.
 	
 	\chapter{Klassieke methodes: inverteren en LU-ontbinding}
-	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie. We gaan het dan afsluiten met een alternatief voor LU-ontbinding, namelijk QR-factorisatie.
+	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie.
 	
-	\section{Nadelen van expliciete inversie} \label{chap:inv}
-	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere
-	matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om
-	eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. In de numerieke
-	praktijk is dit echter zelden een goede keuze~\cite{matlab_inv}, om twee
-	redenen.
+	\section{Nadelen van expliciete inversie}
+	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. Deze aanpak implementeerden we in \texttt{solve\_inv.m} (zie \ref{solve_inv})In de numerieke
+	praktijk is dit echter zelden een goede keuze~\cite{matlab_inv}, om twee redenen.
 	
-	Ten eerste is het duurder. Om de inverse te berekenen, zoekt men de
-	$(n,n)$-matrix $X = A^{-1}$ waarvoor
+	Ten eerste is het duurder. Om de inverse te berekenen, zoekt men de $(n,n)$-matrix $X = A^{-1}$ waarvoor
 	\begin{equation}
 		AX = I_{n,n} = \left[ E_1, E_2, \ldots, E_n \right],
 	\end{equation}
-	met $E_j$ de $j$-de kolom van de eenheidsmatrix. De $j$-de kolom $x_j$
-	van $X$ is dus de oplossing van het stelsel $Ax_j = E_j$. Het inverteren
-	van een matrix vraagt bijgevolg evenveel werk als het gelijktijdig
-	oplossen van $n$ stelsels van $n$ vergelijkingen.
+	met $E_j$ de $j$-de kolom van de eenheidsmatrix. De $j$-de kolom $x_j$ van $X$ is dus de oplossing van het stelsel $Ax_j = E_j$. Het inverteren van een matrix vraagt bijgevolg evenveel werk als het gelijktijdig oplossen van $n$ stelsels van $n$ vergelijkingen.
 	
-	MATLAB volgt dezelfde aanpak: het lost $AX = I$ op en gebruikt daarvoor
-	een LU-factorisatie om de $n$ stelsels op te lossen~\cite{matlab_inv}.
-	Het oplossen van \'e\'en stelsel op die manier kost voor grote $n$
-	ongeveer $n^3/3$ vermenigvuldigingen en evenveel optellingen.
-	Voor $n$ stelsels tegelijk loopt dit op tot ongeveer $4n^3/3$
-	van elk. Expliciet inverteren vraagt dus ongeveer vier keer zoveel werk,
-	terwijl we maar \'e\'en stelsel willen oplossen.
+	MATLAB volgt dezelfde aanpak: het lost $AX = I$ op en gebruikt daarvoor een LU-factorisatie om de $n$ stelsels op te lossen~\cite{matlab_inv}. Het oplossen van \'e\'en stelsel op die manier kost voor grote $n$ ongeveer $n^3/3$ vermenigvuldigingen en evenveel optellingen. Voor $n$ stelsels tegelijk loopt dit op tot ongeveer $4n^3/3$ van elk. Expliciet inverteren vraagt dus ongeveer vier keer zoveel werk, terwijl we maar \'e\'en stelsel willen oplossen.
 	
-	Ten tweede is het resultaat minder betrouwbaar. De berekeningen voor de
-	inverse veroorzaken afrondingsfouten (\textit{floating-point errors}), en
-	die worden daarna gepropageerd door de vermenigvuldiging met $b$, die zelf
-	ook afrondingsfouten veroorzaakt. Een voorbeeld in de
-	MATLAB-documentatie~\cite{matlab_inv} met een slecht geconditioneerde
-	matrix toont het verschil: de fout op $x$ is bij beide methodes
-	vergelijkbaar, maar het residu $\|Ax - b\|$ is bij de backslash-operator
-	vele grootteordes kleiner.
+	Ten tweede is het resultaat minder betrouwbaar. De berekeningen voor de inverse veroorzaken afrondingsfouten (\textit{floating-point errors}), en die worden daarna gepropageerd door de vermenigvuldiging met $b$, die zelf ook afrondingsfouten veroorzaakt. Een voorbeeld in de MATLAB-documentatie~\cite{matlab_inv} met een slecht geconditioneerde matrix toont het verschil: de fout op $x$ is bij beide methodes vergelijkbaar, maar het residu $\|Ax - b\|$ is bij de backslash-operator vele grootteordes kleiner.
 	
 	De backslash-operator (\texttt{\textbackslash}, of de functie
-	\texttt{mldivide}) lost het stelsel op zonder de inverse te berekenen. Hij
-	onderzoekt eerst de structuur van $A$, bijvoorbeeld of de matrix
-	driehoekig, symmetrisch of rechthoekig is, en kiest op basis daarvan zelf
-	het meest geschikte algoritme. Het volledige beslissingsschema is terug
-	te vinden in de MATLAB-documentatie~\cite{matlab_mldivide}. Zo vermijdt
-	de backslash-operator overbodige bewerkingen en benut hij de structuur
-	van de matrix, wat hem in het algemeen zowel sneller als betrouwbaarder
-	maakt dan \texttt{inv}.
+	\texttt{mldivide}) lost het stelsel op zonder de inverse te berekenen. Hij onderzoekt eerst de structuur van $A$, bijvoorbeeld of de matrix driehoekig, symmetrisch of rechthoekig is, en kiest op basis daarvan zelf het meest geschikte algoritme. Het volledige beslissingsschema is terug te vinden in de MATLAB-documentatie~\cite{matlab_mldivide}. Zo vermijdt de backslash-operator overbodige bewerkingen en benut hij de structuur van de matrix, wat hem in het algemeen zowel sneller als betrouwbaarder maakt dan \texttt{inv}.
 	
 	%Dit omdat de \texttt{backslash-operator} of ook gekend als de \texttt{mldivide()} commando
-	\ref{solve_inv}
+	
 	
 	\section{LU-ontbinding}
 	
 	
-	Bij een LU-factorisatie wordt een matrix $A$ ontbonden als $A = LU$, met $L$
-	een benedendriehoeksmatrix en $U$ een bovendriehoeksmatrix. Wanneer
-	rij-omwisselingen nodig zijn (partiële pivotering), verloopt de ontbinding via
-	elementaire rij-operaties en krijgt men $PA = LU$, met $P$ een
-	permutatiematrix. Het stelsel $Ax = b$ is dan equivalent met $LUx = Pb$, dat
-	in twee stappen wordt opgelost:
+	Bij een LU-factorisatie wordt een matrix $A$ ontbonden als $A = LU$, met $L$ een benedendriehoeksmatrix en $U$ een bovendriehoeksmatrix. Deze ontbinding wordt berekend met Gauss-eliminatie: $U$ is de matrix die de eliminatie oplevert, en $L$ bevat de multiplicatoren van de eliminatiestappen, met enen op de diagonaal. Wanneer rij-omwisselingen nodig zijn (pivotering), verloopt de ontbinding via elementaire rij-operaties en krijgt men $PA = LU$, met $P$ een permutatiematrix. Het stelsel $Ax = b$ is dan equivalent met $LUx = Pb$, dat in twee stappen wordt opgelost:
 	\begin{enumerate}
-		\item Los $Ly = Pb$ op naar $y$ (voorwaartse substitutie);
-		\item Los $Ux = y$ op naar $x$ (achterwaartse substitutie).
+		\item Los $Ly = Pb$ op naar $y$ (met voorwaartse substitutie);
+		\item Los $Ux = y$ op naar $x$ (met achterwaartse substitutie).
 	\end{enumerate}
 	
 	In onze \texttt{solve\_lu.m}\ref{solve_lu} code gebruiken we deze techniek. Hierbij gebruiken we geen optimale pivotering, wat wilt zeggen dat we als spil-element het eerste niet-nul element kiezen. In de \texttt{solve\_lu\_pivot.m}\ref{solve_lu_pivot} code maken we wel gebruik hiervan, dus als spil-element kiezen we de grootste niet-nul element in plaats van de eerste. 
+
+	In de praktijk is pivotering vaak noodzakelijk. In de $i$-de stap van de Gauss-eliminatie maken we de elementen onder de diagonaal in kolom $i$ nul. Het spilelement is daarbij het diagonaalelement $a_{ii}$. Voor elke volgende rij $j > i$ vermenigvuldigen we rij $i$ met de multiplicator
+	$m_{ji} = a_{ji}/a_{ii}$, en trekken we het resultaat af van rij $j$.  Is het spilelement nul, dan is deze deling onmogelijk, hoewel het stelsel wel een oplossing kan hebben. Zo heeft
+	\[
+	\begin{cases}
+		0x + 3y = 3 \\
+		2x + \phantom{0}y = 3
+	\end{cases}
+	\]
+	duidelijk de oplossing $x = y = 1$, terwijl het eerste spilelement nul is. Een eenvoudige strategie is daarom om telkens de rijen zo te verwisselen dat het spilelement verschilt van nul. Dit doen we in \texttt{solve\_lu.m} (zie \ref{solve_lu}). Hierbij gebruiken we triviale pivotering,	wat wil zeggen dat we als spilelement het eerste niet-nul element kiezen.
+	
+	Ook dit volstaat echter niet, want kleine spilelementen kunnen grote afrondingsfouten veroorzaken. Een klein spilelement $a_{ii}$ geeft immers een grote multiplicator $m_{ji}$, waardoor rij $i$ sterk wordt opgeblazen voor ze van rij $j$ wordt afgetrokken. Zijn de oorspronkelijke elementen van rij $j$ veel kleiner dan deze opgeblazen termen, dan gaan ze verloren
+	bij de afronding. In de cursus werd dit ge\"illustreerd met het stelsel
+	\[
+	\begin{cases}
+		\varepsilon x + y = 1 \\
+		\phantom{\varepsilon}x + y = 2
+	\end{cases}
+	\]
+	met $\varepsilon = 10^{-5}$. De exacte oplossing is bij benadering
+	$x = y = 1$, maar Gauss-eliminatie met $\varepsilon$ als spilelement
+	levert met vier beduidende cijfers $x = 0$ en $y = 1$.
+	
+	De theorie bevestigt dit. Een algoritme is slechts stabiel als elke
+	deelstap stabiel en goed geconditioneerd is. E\'en eliminatiestap komt
+	overeen met de vermenigvuldiging met een elementaire matrix
+	$T_{ij}(m_{ji})$, met inverse $T_{ij}(-m_{ji})$. Het conditiegetal van zo'n stap is in de 1-norm
+	\[
+	\kappa\bigl(T_{ij}(m_{ji})\bigr)
+	= \bigl\|T_{ij}(m_{ji})\bigr\| \, \bigl\|T_{ij}(-m_{ji})\bigr\|
+	= \bigl(1 + |m_{ji}|\bigr)^2 .
+	\]
+	Een klein spilelement $a_{ii}$ geeft een grote multiplicator en dus een slecht geconditioneerde stap.
+	
+	Daarom gebruiken we in \texttt{solve\_lu\_pivot.m} (zie \ref{solve_lu_pivot}) optimale pivotering: als spilelement kiezen we het element met de grootste absolute waarde in kolom $i$, in plaats van het eerste niet-nul element.
 	
 	
-	\section{QR-ontbinding}
 	
-	
-	
-	% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	Bij een (volledige) QR-ontbinding maakt men gebruik van unitaire matrices. Voor een unitaire
-	matrix $Q$ geldt dat $Q^{-1} = Q^{*}$, waarbij $Q^{*} = QT$ de hermitisch toegevoegde matrix is van $Q$, i.e.
-	de getransponeerde matrix van Q waarvan elk element vervangen werd door zijn complex toege-
-	voegde. De matrix $R$ is een bovendriehoeksmatrix. Indien men dus beschikt over een ontbinding
-	$A = QR$, dan kan men het stelsel $Ax = b$ oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$. Er zijn heel wat verschillende methodes om een QR-decompositie te berekenen.
-	De meest gekende manier is het Gram-Schmidt orthonormalisatieproces. Deze methode werd
-	uitgebreid behandeld in de cursus lineaire algebra. Algoritmes 1 en 2 zijn twee verschillende
-	algoritmes de gebruikt kunnen worden om de Gram-Schmidt procedure uit te voeren. Indien
-	deze (afrondings)foutloos uitgevoerd worden, leveren deze beiden dezelfde oplossing. In deze
-	algoritmes gebruiken we volgende notatie: de matrix A bevat de elementen aij of in een andere
-	notatie de kolommen als vectoren in aj . Beide algoritmes geven als output matrices Q en R die
-	samen de QR-ontbinding van A vormen. De .* operator staat voor het hermitisch toegevoegde.
-	% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	\chapter{QR-factorisatie met Gram-Schmidt}
 	
 	Bij een (volledige) QR-ontbinding $A = QR$ maakt men gebruik van een unitaire
 	matrix $Q$ en een bovendriehoeksmatrix $R$. Voor een unitaire matrix geldt
 	$Q^{-1} = Q^{*}$, waarbij $Q^{*}$ de hermitisch toegevoegde van $Q$ is: de
 	getransponeerde matrix waarvan elk element vervangen wordt door zijn complex
 	geconjugeerde. Met een ontbinding $A = QR$ kan men het stelsel $Ax = b$
-	oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$. 
-	
-	\ref{solve_qr}
-	
-	\chapter{QR-factorisatie met Gram-Schmidt}
+	oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$.  In onze code-bestand \texttt{solve\_qr.m} (Appendix~\ref{solve_qr}) implementeren we exact deze methode om stelsels op te lossen met de inbouwde MATLAB-functie \texttt{qr()}.
 	
 	Er bestaan verschillende methodes om een QR-ontbinding te berekenen. De
 	bekendste is het Gram-Schmidt-orthonormalisatieproces, dat uitgebreid
@@ -381,6 +364,46 @@ nauwkeurig.
 	
 	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
 	\section{Het probleem}
+	
+	Wat in de cursus aan bod kwam, is interpolatie van data door middel van veeltermen, waarbij er een unieke veelterm gezocht wordt die door een verzameling van m datapunten gaat. Deze verzameling kan hoogstens graad m-1 hebben, indien er hier dan ook over een dataset met veel punten gaat, willen we niet altijd met zo een grote graad werken. We zoeken dus een benaderende veelterm van graad $n-1 << m-1$. Een dergelijke benadering bekomen, doen we door de volgende uitdrukking te minimaliseren:
+	
+	 \begin{equation}
+	 	\sum_{\mathbf{i}=1}^{m} = |p(x_i) - y_i|^2 
+	 \end{equation}
+	met $p(x) = c_0 + c_1x +  . . . + c_{n-1}x^{n-1}$.
+	Het oplossen van deze kleinstekwadratenbenadering (kkb) door een gepaste set van coëci-
+	ënten $c_0, . . . , c_{n-1}$ te vinden is equivalent met het oplossen van een m ×n Vandermondestelsel
+	
+ \begin{equation}
+	\begin{bmatrix}
+		1 & x_{1} & \dots  & x_{1}^{n-1} 	   \\
+		1 & x_{2} & \dots  & x_{2}^{n-1} 	  \\
+		\vdots & \vdots & \vdots & \vdots 	\\
+		\vdots & \vdots & \vdots & \vdots 	\\
+		1 & x_{m} & \dots  & x_{m}^{n-1} 	
+	\end{bmatrix}
+	\\
+	\begin{bmatrix}
+		c_0	   \\
+		c_1 	  \\
+		\vdots 	\\
+		c_{n-1}	
+	\end{bmatrix}
+	\approx
+	\begin{bmatrix}
+		y_1	   \\
+		y_2 	  \\
+		\vdots 	\\
+		\vdots 	\\
+		y_{m}	
+	\end{bmatrix}
+\end{equation}
+
+	Deze noemt men ook de overgedetermineerd stelsel en is gestereotypeerd door het feit dat er meer vergelijkingen zijn dan onbekenden. Stel deze Vandermondeselsel van grootte $m \times (n+1)$ als volgt: $Ac = y$ met $A$ de $m×n$ Vandermondematrix en $y$ de vector
+	van meetwaarden $y_i$. We weten dan dat er niet één unieke oplossing $c$ van het stelsel bestaat. Hiermee bedoelen we dat $y$ niet per sé in het bereik van A zit. We hebben echter wel een oplossing hiervoor: door de vector zodanig te kiezen dat het in het bereik van $A$ en ook zo dicht mogelijk bij $y$ ligt aan de hand van orthogonale projectie. Met andere woorden, de vector $y$ op het bereik van $A$ projecteren, maar hiervoor is er een projectiematrix $P$ nodig. In dit practicum maken we gebruik van een orthogonale projectie, dus een projectiematrix of project is een idempotente matrix, dat wilt zeggen dat $P^2 = P$. Uit andere theorema's weten we dat de projector $P$ orthogonaal is als en slechts als $P = P*$ met $P*$ unitair. Neem daarnaast $r = Ax-y$ als residuvector. Door $Ax = Py$ wordt dan $\|r\|$  geminimaliseerd, met $P$ een orthogonale projector op het bereik van $A$ zoals we daarnet hadden gedefinieerd. Daaruit volgt dat $Ar = 0$ (sinds P orthogonaal). 
+	Vervolgens biedt MATLAB veel ingebouwde functies voor het bepalen van benaderende veeltermen zoals een kleinstekwadratenveeltermbenadering die met de commando \texttt{polyfit()} te vinden is. Deze heeft echter de coëfficiënten en graad van de veelterm terug. Om een dergelijke probleem op te lossen, zullen we twee methodes aankaarten: het oplossen van de
+	normaalvergelijkingen en de QR-factorisatie.
+	
 	\section{Normaalvergelijkingen}
 	\ref{kkb_normaalvgl}
 	
@@ -389,7 +412,7 @@ nauwkeurig.
 	
 	\section{Conditie van de normaalvergelijkingen}	
 	
-	Bij het benaderen van data door een veelterm van graad $n$ lossen we in de zin van de kleinste kwadraten $A\mathbf{c}\approx\mathbf{y}$ op, met $A$ de Vandermonde-matrix met kolommen $1, x, x^2, \dots, x^n$ en $\mathbf{c}$ de coëfficiënten. De normaalvergelijkingen $A^TA\,\mathbf{c}=A^T\mathbf{y}$ worden in \texttt{kkb\_normaalvgl} (appendix~\ref{kkb_normaalvgl}) opgelost met een choleskyfactorisatie van $M=A^TA$. Het script \texttt{te\_hoge\_graad\_normaalvgl.m} (appendix~\ref{te_hoge_graad_normaalvgl}) berekent voor elke graad de conditiegetallen $\kappa_2(A)$ en $\kappa_2(M)$ en controleert met \texttt{[\textasciitilde, p] = chol(M)} of de factorisatie lukt ($p=0$) of niet ($p>0$).
+	Bij het benaderen van data door een veelterm van graad $n$ lossen we in de zin van de kleinste kwadraten $A\mathbf{c}\approx\mathbf{y}$ op, met $A$ de Vandermondematrix met kolommen $1, x, x^2, \dots, x^n$ en $\mathbf{c}$ de coëfficiënten. De normaalvergelijkingen $A^TA\,\mathbf{c}=A^T\mathbf{y}$ worden in \texttt{kkb\_normaalvgl} (appendix~\ref{kkb_normaalvgl}) opgelost met een choleskyfactorisatie van $M=A^TA$. Het script \texttt{te\_hoge\_graad\_normaalvgl.m} (appendix~\ref{te_hoge_graad_normaalvgl}) berekent voor elke graad de conditiegetallen $\kappa_2(A)$ en $\kappa_2(M)$ en controleert met \texttt{[\textasciitilde, p] = chol(M)} of de factorisatie lukt ($p=0$) of niet ($p>0$).
 	
 	Het conditiegetal van een matrix $A$ in de 2-norm is $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$, met $\sigma_{\max}$ en $\sigma_{\min}$ de grootste en kleinste singuliere waarde van $A$. Is $\sigma_{\min}=0$, dan bestaat er een $v\neq 0$ met $Av=0$: de kolommen zijn lineair afhankelijk en $A$ is singulier. Is $\sigma_{\min}$ heel klein, dan zijn de kolommen bijna lineair afhankelijk en is $\kappa_2(A)$ groot. Dat gebeurt bij een te hoge graad, omdat hoge machten van $x$ sterk op elkaar lijken.
 	
