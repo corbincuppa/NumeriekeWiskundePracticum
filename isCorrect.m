@@ -1,34 +1,28 @@
-% if grams1 is correct then
-I = [1 0 0 ;
-    0 1 0;
-    0 0 1];
-A = [1 1 0; 
-    1 0 1; 
-    0 1 1];
-epsilon = 1e-10;
+% isCorrect.m
+% Controleert zonder de ingebouwde functie qr of grams1 en grams2 een 
+% correcte QR-ontbinding geven: Q*R = A, Q'*Q = I en R is bovendriehoeks.
 
-[Q, R] = grams1(A);
-    % Q*R = A
-    % This is orthonormal matrix so norm of (A-Q*R) should be zero
-    if(norm(Q*R - A) < epsilon)
-        disp("grams1 has Q*R == A");
-    end
-        
-    % Q is unitary, Q^-1 = Q'
-    if(norm(Q'*Q - I) < epsilon)
-        disp("grams1 has uniatry Q");
+epsilon = 1e-10;   % tolerantie voor afrondingsfouten
+rng(0);            % vaste seed, zodat de test herhaalbaar is
+A = rand(10);      % willekeurige 10 x 10-matrix
+
+for alg = 1:2
+    if alg == 1
+        [Q, R] = grams1(A);
+    else
+        [Q, R] = grams2(A);
     end
 
+    fout_A   = norm(Q*R - A);           % Q*R moet gelijk zijn aan A
+    fout_Q   = norm(Q'*Q - eye(10));    % Q moet orthonormale kolommen hebben
+    driehoek = istriu(R);               % R moet bovendriehoeks zijn
 
-% if grams2 is correct then
-[Q, R] = grams2(A);
-    % Q*R = A
-    % This is orthonormal matrix so norm of (A-Q*R) should be zero
-    if( Q*R == A)
-        disp("grams2 has Q*R == A");
-    end
+    fprintf("grams%d: ||QR - A|| = %.3e, ||Q'Q - I|| = %.3e, " + ...
+        "R bovendriehoeks: %s", alg, fout_A, fout_Q, string(driehoek));
 
-    % Q is unitary, Q^-1 = Q'
-    if(norm(Q'*Q - I) < epsilon)
-        disp("grams2 has uniatry Q");
+    if fout_A < epsilon && fout_Q < epsilon && driehoek
+        fprintf('  -> OK\n');
+    else
+        fprintf('  -> NIET OK\n');
     end
+end

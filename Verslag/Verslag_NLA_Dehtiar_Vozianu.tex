@@ -9,6 +9,8 @@
 \usepackage{booktabs}
 \usepackage{siunitx}
 \usepackage{graphicx}
+\usepackage{graphicx}
+\graphicspath{{../figuren/}}
 
 \lstset{ % zodat lst trema's kan lezen en code comments juist printen 
 	literate=
@@ -46,7 +48,7 @@
 	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie.
 	
 	\section{Nadelen van expliciete inversie}
-	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. Deze aanpak implementeerden we in \texttt{solve\_inv.m} (zie \ref{solve_inv})In de numerieke
+	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. Deze aanpak implementeerden we in \texttt{solve\_inv.m} (zie \ref{solve_inv}). In de numerieke
 	praktijk is dit echter zelden een goede keuze~\cite{matlab_inv}, om twee redenen.
 	
 	Ten eerste is het duurder. Om de inverse te berekenen, zoekt men de $(n,n)$-matrix $X = A^{-1}$ waarvoor
@@ -115,13 +117,6 @@
 	
 	\chapter{QR-factorisatie met Gram-Schmidt}
 	
-	Bij een (volledige) QR-ontbinding $A = QR$ maakt men gebruik van een unitaire
-	matrix $Q$ en een bovendriehoeksmatrix $R$. Voor een unitaire matrix geldt
-	$Q^{-1} = Q^{*}$, waarbij $Q^{*}$ de hermitisch toegevoegde van $Q$ is: de
-	getransponeerde matrix waarvan elk element vervangen wordt door zijn complex
-	geconjugeerde. Met een ontbinding $A = QR$ kan men het stelsel $Ax = b$
-	oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$.  In onze code-bestand \texttt{solve\_qr.m} (Appendix~\ref{solve_qr}) implementeren we exact deze methode om stelsels op te lossen met de inbouwde MATLAB-functie \texttt{qr()}.
-	
 	Er bestaan verschillende methodes om een QR-ontbinding te berekenen. De
 	bekendste is het Gram-Schmidt-orthonormalisatieproces, dat uitgebreid
 	behandeld werd in de cursus lineaire algebra. Algoritmes~\ref{alg:gs1}
@@ -131,6 +126,86 @@
 	notatie de kolommen $a_j$ als vectoren. De uitvoer bestaat uit de matrices $Q$
 	en $R$, die samen de QR-ontbinding van $A$ vormen. De notatie $q_i^{*}$ staat
 	voor de hermitisch toegevoegde van $q_i$. De eerste algortime \ref{alg:gs1} wordt geïmplementeerd in code-bestand \texttt{grams1.m} \ref{grams1} en de tweede \ref{alg:gs2} in code-bestand \texttt{grams2.m} \ref{grams2}.
+
+	In dit hoofdstuk bespreken we de QR-ontbinding van een matrix en hoe we ze kunnen gebruiken om stelsels van lineaire vergelijkingen op te lossen.
+	
+	Bij een (volledige) QR-ontbinding $A = QR$ van een vierkante matrix $A$ maakt men gebruik van een unitaire matrix $Q$ en een
+	bovendriehoeksmatrix $R$. Voor een unitaire matrix geldt
+	$Q^{-1} = Q^{*}$, waarbij $Q^{*}$ de hermitisch toegevoegde van $Q$ is: de getransponeerde matrix waarvan elk element vervangen wordt door zijn complex geconjugeerde. Is $Q$ re\"eel, dan is $Q^{*}$ gewoon de getransponeerde $Q^{T}$. De matrix $Q$ heet dan orthogonaal, en er geldt $QQ^{-1} = QQ^{*} = QQ^{T} = I$, en evenzo $Q^{T}Q = I$.
+	
+	Met een ontbinding $A = QR$ kan men het stelsel $Ax = b$ oplossen door achterwaartse substitutie toe te passen op $Rx = Q^{*}b$. Dit volgt uit $QRx = b$ na vermenigvuldiging met $Q^{*}$, aangezien $Q^{*}Q = I$.
+	
+	Er bestaan verschillende methodes om een QR-ontbinding te berekenen. De bekendste is het Gram-Schmidt-orthonormalisatieproces. In de volgende secties bespreken we het idee achter dit proces, twee algoritmes om het uit te voeren en de nauwkeurigheid van beide algoritmes. We volgen hierbij de uiteenzetting in~\cite[Lecture~7]{trefethen_bau}.
+
+	
+	\section{Van Gram-Schmidt naar het oplossen van stelsels}
+	
+	Om de QR-ontbinding van $A$ te berekenen, moeten we $Q$ en $R$ bepalen. De kolommen $q_1, \ldots, q_n$ van $Q$ moeten orthonormaal zijn: elke kolom heeft als vector norm 1, $\|q_i\|_2 = 1$, en staat loodrecht op de
+	andere kolommen. Kort genoteerd:
+	\[
+	q_i^{*} q_j =
+	\begin{cases}
+		1 & \text{als } i = j, \\
+		0 & \text{als } i \neq j.
+	\end{cases}
+	\]
+	
+	Daarvoor schrijven we $A$ als rij van kolommen,
+	\[
+	A = \begin{bmatrix} a_1 & a_2 & \cdots & a_j & \cdots & a_n \end{bmatrix},
+	\]
+	en orthonormaliseren we deze kolommen met het Gram-Schmidt-proces ~\cite[Lecture~7]{trefethen_bau}:
+	\begin{enumerate}
+		\item Normaliseer de eerste kolom: $v_1 = a_1$ en
+		$q_1 = v_1 / \|v_1\|_2$.
+		\item Trek van $a_2$ de projectie op $q_1$ af,
+		$v_2 = a_2 - (q_1^{*} a_2)\, q_1$, en normaliseer:
+		$q_2 = v_2 / \|v_2\|_2$.
+		\item Trek algemeen van $a_j$ de projecties op $q_1, \ldots, q_{j-1}$
+		af,
+		\[
+		v_j = a_j - \sum_{i=1}^{j-1} (q_i^{*} a_j)\, q_i ,
+		\]
+		en normaliseer: $q_j = v_j / \|v_j\|_2$. Ga zo verder tot
+		$j = n$.
+	\end{enumerate}
+	
+	Zo bekomen we precies de gewenste orthonormale kolommen van $Q$. De matrix $R$ bevat de co\"effici\"enten die daarbij optreden: op de diagonaal de normen $r_{jj} = \|v_j\|_2$ waarmee we normaliseren, en boven de diagonaal de projectieco\"effici\"enten $r_{ij} = q_i^{*} a_j$ voor
+	$i < j$. Uiteindelijk hebben $Q$ en $R$ dus de volgende vorm:
+	\[
+	Q = \begin{bmatrix} q_1 & q_2 & \cdots & q_n \end{bmatrix}, \qquad
+	R = \begin{bmatrix}
+		r_{11} & r_{12} & \cdots & r_{1n} \\
+		0      & r_{22} & \cdots & r_{2n} \\
+		\vdots &        & \ddots & \vdots \\
+		0      & \cdots & 0      & r_{nn}
+	\end{bmatrix}.
+	\]
+	
+	Schrijven we het product $A = QR$ kolom per kolom uit, dan krijgen we
+	\begin{align*}
+		a_1 &= r_{11}\, q_1, \\
+		a_2 &= r_{12}\, q_1 + r_{22}\, q_2, \\
+		&\;\;\vdots \\
+		a_n &= r_{1n}\, q_1 + r_{2n}\, q_2 + \cdots + r_{nn}\, q_n .
+	\end{align*}
+	Elke kolom van $A$ is dus een lineaire combinatie van de kolommen van $Q$, met de co\"effici\"enten uit de overeenkomstige kolom van $R$ ~\cite[Lecture~7]{trefethen_bau}. Zo zien we wat Gram-Schmidt doet:
+	\begin{itemize}
+		\item \textbf{Kolom $a_1$:} $r_{11} = \|a_1\|_2$ is de norm van $a_1$.
+		Delen van $a_1$ door $r_{11}$ geeft precies $q_1$.
+		\item \textbf{Kolom $a_2$:} vermenigvuldigen van $a_2$ met $q_1^{*}$ geeft $r_{12} = q_1^{*} a_2$, want $q_1^{*} q_1 = 1$ en $q_1^{*} q_2 = 0$. Dit is de projectieco\"effici\"ent: de vector $r_{12}\, q_1$ is de projectie van $a_2$ op $q_1$. Na aftrekken blijft $r_{22}\, q_2$ over: $r_{22}$ is de norm van deze rest, en delen door $r_{22}$ geeft $q_2$.
+		\item \textbf{Kolom $a_j$:} analoog aan kolom $a_2$. We trekken de projecties op $q_1, \ldots, q_{j-1}$ af en delen de rest door zijn norm $r_{jj}$.
+	\end{itemize}
+	
+	\paragraph*{}
+	
+	Algoritmes~\ref{alg:gs1} en~\ref{alg:gs2} zijn twee varianten die
+	gebruikt kunnen worden om dit proces uit te voeren. Algoritme~\ref{alg:gs2} voert het Gram-Schmidt-proces precies uit zoals hierboven beschreven. Kolom per kolom trekt het van de oorspronkelijke kolom $a_j$ de projecties op de vorige vectoren $q_1, \ldots, q_{j-1}$ af en normaliseert het resultaat tot $q_j$. Deze variant staat bekend als de klassieke Gram-Schmidt~\cite[Lecture~7]{trefethen_bau}.
+	
+	Algoritme~\ref{alg:gs1} is een andere implementatie van hetzelfde proces, de gemodificeerde Gram-Schmidt~\cite[Lecture~8]{trefethen_bau}. Het kopieert eerst alle kolommen van $A$ naar vectoren $v_j$. Daarna werkt het stap voor stap. In stap $i$ normaliseert het $v_i$ tot $q_i$. Vervolgens berekent het voor elke volgende vector $v_j$, met
+	$j > i$, de projectie op $q_i$ en trekt het die meteen van $v_j$ af. Na stap $i$ hebben alle volgende vectoren dus geen component meer in de richting van $q_1, \ldots, q_i$. Komt het algoritme bij $v_j$ aan, dan moet het die enkel nog normaliseren.
+	
+	Algoritme~\ref{alg:gs1} is ge\"implementeerd in \texttt{grams1.m} (zie ~\ref{grams1}) en algoritme~\ref{alg:gs2} in \texttt{grams2.m} (zie ~\ref{grams2}).
 	
 	\begin{algorithm}
 		\caption{Gram-Schmidt Orthonormalisatie (1).}
@@ -166,13 +241,152 @@
 		\end{algorithmic}
 	\end{algorithm}
 	
-	\section{Van Gram-Schmidt naar het oplossen van stelsels}
+	Om na te gaan dat onze implementaties correct zijn, zonder de ingebouwde functie \texttt{qr} te gebruiken, controleren we in het script \texttt{isCorrect.m} (zie ~\ref{isCorrect}) de drie eigenschappen van een QR-ontbinding: $QR = A$, $Q^{*}Q = I$ en $R$ is een bovendriehoeksmatrix. We doen dit voor een willekeurige $10 \times 10$-matrix $A$. Door afrondingsfouten gelden de eerste twee gelijkheden niet exact; we eisen daarom dat $\|QR - A\|$ en $\|Q^{*}Q - I\|$ kleiner zijn dan $10^{-10}$, een grens die ruim boven de machineprecisie ligt maar ruim onder de fouten die een echte implementatiefout zou geven. Beide algoritmes voldoen aan alle drie de voorwaarden. Voor \texttt{grams1} is $\|QR - A\| \approx 3.6 \cdot 10^{-16}$ en $\|Q^{*}Q - I\| \approx 1.1 \cdot 10^{-15}$, voor \texttt{grams2} respectievelijk $3.0 \cdot 10^{-16}$ en $6.5 \cdot 10^{-15}$. Wel is $\|Q^{*}Q - I\|$ bij \texttt{grams2} al ongeveer zes keer groter dan bij \texttt{grams1}. In Sectie~\ref{sec:nauwkeurigheid} zien we dat dit geen toeval is.
 	
-	Met behulp van de twee algoritmes kunnen we stelsel van lineaire vergelijkingen oplossen \ref{solve_grams1}  \ref{solve_grams2}. Hierbij wordt de Gram-Schmidt Orthonormalisatieprocèdé toegepast op een gegeven matrix $A$ en vector $b$. We krijgen hieruit unitaire matrix $Q$ en bovendriehoeksmatrix $R$. We berekenen eerst $Q^{*}b$ die we gelijkstellen aan $Rx$, uit deze gelijkheid willen we de oplossingsvector $x$ bepalen, dit doen we door te zeggen dat $y = Q^{*}b$ en daarna achterwaartse substitutie toe te passen. Zoals de bestandsnamen suggereren, wordt in \texttt{solve\_grams1.m} het eerste algoritme \ref{alg:gs1} van Gram-Schmidt gebruikt en in \texttt{solve\_grams2.m} de tweede \ref{alg:gs2}.
+	Met behulp van de twee algoritmes kunnen we stelsels van lineaire
+	vergelijkingen oplossen. Hierbij wordt het Gram-Schmidt-proces toegepast op de matrix $A$. We krijgen hieruit de unitaire matrix $Q$ en de bovendriehoeksmatrix $R$. We berekenen eerst $y = Q^{*}b$, en daarna bepalen we de oplossingsvector $x$ uit $Rx = y$ met achterwaartse substitutie. Zoals de bestandsnamen suggereren, wordt in \texttt{solve\_grams1.m} (zie ~\ref{solve_grams1}) het eerste algoritme gebruikt en in \texttt{solve\_grams2.m} (zie ~\ref{solve_grams2}) het tweede. In \texttt{solve\_qr.m} (zie ~\ref{solve_qr}) gebeurt hetzelfde met de ontbinding van de ingebouwde functie \texttt{qr}.
 	
-	\section{Numerieke stabiliteit van beide varianten}
+	\section{Nauwkeurigheid van beide varianten}
+	\label{sec:nauwkeurigheid}
 	
-	% code?
+	Zonder afrondingsfouten leveren beide algoritmes dezelfde $Q$ en $R$. Het enige verschil zit in de berekening van de projectieco\"effici\"enten. De klassieke Gram-Schmidt
+	(algoritme~\ref{alg:gs2}) berekent $r_{ij} = q_i^{*} a_j$ met de
+	oorspronkelijke kolom $a_j$. De gemodificeerde Gram-Schmidt
+	(algoritme~\ref{alg:gs1}) berekent $r_{ij} = q_i^{*} v_j$ met de vector
+	$v_j$, waarvan de vorige projecties al zijn afgetrokken.
+	
+	We illustreren het effect hiervan met een eenvoudig voorbeeld in drie
+	dimensies. Stel dat de derde kolom van $A$ gelijk is aan
+	\[
+	A = \begin{bmatrix} \cdot & \cdot & 5 \\ \cdot & \cdot & 2 \\
+		\cdot & \cdot & 0{,}001 \end{bmatrix},
+	\qquad
+	a_3 = \begin{bmatrix} 5 \\ 2 \\ 0{,}001 \end{bmatrix},
+	\]
+	en dat de eerste twee stappen van Gram-Schmidt de vectoren
+	\[
+	q_1 = \begin{bmatrix} 1 \\ \delta \\ 0 \end{bmatrix}, \qquad
+	q_2 = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}
+	\]
+	hebben opgeleverd. Zonder afrondingsfouten zou $q_1 = (1, 0, 0)^{T}$
+	zijn, maar door afrondingsfouten wijst $q_1$ een klein beetje in de
+	richting van $q_2$: $q_1^{T} q_2 = \delta$, met $\delta$ klein maar niet
+	nul. Na het aftrekken van de projecties zou van $a_3$ enkel de component
+	$0{,}001$ in de derde richting mogen overblijven.
+	
+	Bij de klassieke variant worden beide co\"effici\"enten vooraf uit $a_3$
+	berekend: $r_{13} = q_1^{T} a_3 = 5 + 2\delta$ en
+	$r_{23} = q_2^{T} a_3 = 2$. Met
+	\[
+	r_{13}\, q_1 = (5 + 2\delta)
+	\begin{bmatrix} 1 \\ \delta \\ 0 \end{bmatrix}
+	= \begin{bmatrix} 5 + 2\delta \\ 5\delta + 2\delta^2 \\ 0
+	\end{bmatrix}
+	\quad \text{en} \quad
+	r_{23}\, q_2 = \begin{bmatrix} 0 \\ 2 \\ 0 \end{bmatrix}
+	\]
+	vinden we
+	\[
+	v_3 = a_3 - r_{13}\, q_1 - r_{23}\, q_2
+	= \begin{bmatrix} 5 \\ 2 \\ 0{,}001 \end{bmatrix}
+	- \begin{bmatrix} 5 + 2\delta \\ 5\delta + 2\delta^2 \\ 0
+	\end{bmatrix}
+	- \begin{bmatrix} 0 \\ 2 \\ 0 \end{bmatrix}
+	= \begin{bmatrix} -2\delta \\ -5\delta - 2\delta^2 \\ 0{,}001
+	\end{bmatrix}.
+	\]
+	Bij het aftrekken van $r_{13}\, q_1$ verdwijnt door de afwijking van
+	$q_1$ ook een deel $5\delta + 2\delta^2$ in de richting van $q_2$. De
+	co\"effici\"ent $r_{23}$ houdt daar geen rekening mee, zodat in die
+	richting te veel wordt afgetrokken: $v_3$ heeft een component van
+	ongeveer $-5\delta$ langs $q_2$.
+	
+	Bij de gemodificeerde variant trekken we eerst $r_{13}\, q_1$ af,
+	\[
+	w = a_3 - r_{13}\, q_1
+	= \begin{bmatrix} 5 \\ 2 \\ 0{,}001 \end{bmatrix}
+	- \begin{bmatrix} 5 + 2\delta \\ 5\delta + 2\delta^2 \\ 0
+	\end{bmatrix}
+	= \begin{bmatrix} -2\delta \\ 2 - 5\delta - 2\delta^2 \\ 0{,}001
+	\end{bmatrix},
+	\]
+	en berekenen we $r_{23}$ pas daarna, uit $w$:
+	$r_{23} = q_2^{T} w = 2 - 5\delta - 2\delta^2$. Dan is
+	\[
+	v_3 = w - r_{23}\, q_2
+	= \begin{bmatrix} -2\delta \\ 2 - 5\delta - 2\delta^2 \\ 0{,}001
+	\end{bmatrix}
+	- \begin{bmatrix} 0 \\ 2 - 5\delta - 2\delta^2 \\ 0 \end{bmatrix}
+	= \begin{bmatrix} -2\delta \\ 0 \\ 0{,}001 \end{bmatrix},
+	\]
+	zodat de component langs $q_2$ volledig verdwenen is. Alleen de
+	component $-2\delta$ langs $q_1$ blijft over, en die komt ook bij de
+	klassieke variant voor.
+	
+	Dit is geen toeval. In de cursusnota's van~\cite{trogdon_mgs} wordt een
+	gelijkaardige situatie algemeen uitgewerkt. Ook daar wordt de derde kolom
+	bekeken, met $q_1^{T} q_2 = \delta$ klein maar niet nul. Bij de
+	gemodificeerde variant verandert de derde vector daarbij in twee
+	stappen:
+	\begin{alignat*}{2}
+		&v_3^{(0)} &&= a_3, \\
+		&v_3^{(1)} &&= v_3^{(0)} - (q_1^{T} v_3^{(0)})\, q_1, \\
+		&v_3       &&= v_3^{(1)} - (q_2^{T} v_3^{(1)})\, q_2 .
+	\end{alignat*}
+	Door telkens het scalair product met $q_1$ en $q_2$ te nemen, toont de
+	bron aan dat $v_3$ bij de gemodificeerde variant exact loodrecht staat op
+	$q_2$, net zoals in ons voorbeeld. Ten opzichte van $q_1$ blijft er een
+	kleine fout over, die van dezelfde orde $\delta$ is als bij de klassieke
+	variant. De gemodificeerde variant doet het dus nergens slechter en werkt
+	de fout langs $q_2$ volledig weg.
+	
+	Om beide varianten in de praktijk te vergelijken, passen we ze toe op de
+	matrix $A$ uit \texttt{data1.mat}, waarvoor de exacte diagonaalelementen
+	van $R$ gekend zijn: $r_{jj} = 2^{-j}$. In het script \texttt{qr\_decompos\_plot\_A.m}
+	(zie \ref{qr_decompos_plot_A}) berekenen we deze diagonaalelementen met
+	\texttt{grams1}, \texttt{grams2} en de ingebouwde functie \texttt{qr}, en
+	vergelijken we ze met de exacte waarden. Het resultaat staat in
+	Figuur~\ref{fig:gs}.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=\textwidth]{opdracht6.pdf}
+		\caption{Diagonaalelementen $r_{jj}$ van $R$ voor de matrix $A$ uit
+			\texttt{data1.mat}, berekend met \texttt{grams1},
+			\texttt{grams2} en \texttt{qr}, samen met de exacte waarde
+			$r_{jj} = 2^{-j}$.}
+		\label{fig:gs}
+	\end{figure}
+	
+	Op basis van het voorbeeld hierboven verwachten we dat de
+	afrondingsfouten zich bij de klassieke variant sneller opstapelen. 
+	
+	Het element $r_{jj}$ is de norm van wat er van $a_j$ overblijft na het
+	aftrekken van alle projecties. Voor deze matrix wordt die norm van kolom
+	tot kolom kleiner: $r_{jj} = 2^{-j}$ halveert bij elke volgende kolom.
+	Tegelijk ontstaan bij elke stap afrondingsfouten, die zich opstapelen.
+	Zolang $r_{jj}$ veel groter is dan deze fout, volgen alle methodes de
+	exacte waarde. Wordt de fout even groot als $r_{jj}$, dan berekenen we
+	vooral die fout en wijkt de methode af. Bij de klassieke variant gebeurt dit al vanaf ongeveer $j = 29$, waar
+	$r_{jj} \approx 1{,}1 \cdot 10^{-8}$. Bij \texttt{grams1} en \texttt{qr}
+	gebeurt het pas rond $j = 55$, waar $r_{jj} \approx 1{,}1 \cdot 10^{-16}$.
+	
+	Hetzelfde experiment, met een gelijkaardig
+	resultaat, wordt beschreven in~\cite[Lecture~9]{trefethen_bau}: de
+	klassieke variant wijkt af rond $\sqrt{\epsilon_{\mathrm{mach}}} \approx
+	10^{-8}$, de gemodificeerde variant pas rond de machineprecisie
+	$\epsilon_{\mathrm{mach}} \approx 2{,}2 \cdot 10^{-16}$ zelf.
+	
+	De afwijking van \texttt{grams1} en \texttt{qr} ligt dus niet aan het
+	algoritme, maar aan de machineprecisie. Rond $j = 55$ is $r_{jj}$ zo
+	klein ten opzichte van de andere getallen in de berekening dat het niet
+	meer nauwkeurig kan worden voorgesteld: de afrondingsfouten van de
+	computer zelf zijn dan even groot als $r_{jj}$. Geen enkele methode kan
+	in dubbele precisie nog kleinere waarden betrouwbaar berekenen. De
+	klassieke variant wijkt daarentegen al veel eerder af, door de fouten die
+	het algoritme zelf opstapelt. Algoritme~\ref{alg:gs1} is dus het
+	nauwkeurigst, en voor dit probleem even nauwkeurig als \texttt{qr}.
+
 	
 	\chapter{Experimentele vergelijking van de oplossingsmethodes}
 	
@@ -539,6 +753,8 @@ $n=17$, wat overeenkomt met het begin van het plateau in Figuur~\ref{fig:elleboo
 	\lstinputlisting[label={grams2},caption={Het Gram-Schmidt Otrhonormalisatie procede algoritme 2}, language={Matlab}]{../grams2.m}
 	\lstinputlisting[label={solve_grams1},caption={Het oplossen van stelsels via QR-ontbinding a.d.h.v. de Gram-Schmidt Orthonormalisatie procede algoritme 1}, language={Matlab}]{../solve_grams1.m}
 	\lstinputlisting[label={solve_grams2},caption={Het oplossen van stelsels via QR-ontbinding a.d.h.v. de Gram-Schmidt Orthonormalisatie procede algoritme 2}, language={Matlab}]{../solve_grams2.m}
+	\lstinputlisting[label={isCorrect},caption={Controle van de implementaties van beide Gram-Schmidt-algoritmes}, language={Matlab}]{../isCorrect.m}
+	\lstinputlisting[label={qr_decompos_plot_A},caption={Diagonaalelementen van $R$ voor de matrix uit \texttt{data1.mat} met \texttt{grams1}, \texttt{grams2} en \texttt{qr}}, language={Matlab}]{../qr_decompos_plot_A.m}
 	\lstinputlisting[label={drv_solve},caption={Experimentele vergelijking van de oplossingsmethodes}, language={Matlab}]{../drv_solve.m}
 	\lstinputlisting[label={kkb_normaalvgl},caption={Code voor het fitten van een model a.d.h.v. het oplossen van de normaalvergelijkingen}, language={Matlab}]{../kkb_normaalvgl.m}
 	\lstinputlisting[label={kkb_qr},caption={Code voor het fitten van een model a.d.h.v. QR-factorisatie}, language={Matlab}]{../kkb_qr.m}
