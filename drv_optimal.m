@@ -2,9 +2,7 @@
 % de data in data4.mat. Dit gebeurt een keer met polyfit en een keer met 
 % kkb_qr. Beide resultaten worden op dezelfde figuur geplot.
 
-% Data inlezen: load werkt niet; daarom textscan (slaat regels met # over).
 load("data4.mat");
-
 m = numel(x);                           % aantal datapunten
 xx = linspace(min(x), max(x), 1000);    % N = 1000 equidistante punten
 
@@ -35,9 +33,19 @@ end
 figure;
 theme(gcf, 'light')
 
-semilogy(1:m-2, eps_pf, 'bo-', 'LineWidth', 1.5); hold on
-semilogy(1:m-2, eps_qr, 'r*--', 'LineWidth', 1.5)
+h_pf = semilogy(1:m-2, eps_pf, 'bo-', 'LineWidth', 1.5); hold on
+h_qr = semilogy(1:m-2, eps_qr, 'r*--', 'LineWidth', 1.5);
 grid on
 xlabel('Graad i van de veelterm'); ylabel('\epsilon_i = ||F_i - F_{i+1}||')
 title('Verschil tussen opeenvolgende benaderingen')
 legend('polyfit', 'kkb\_qr', 'Location', 'best')
+
+% Datatips: begin, laatste graad voor het plateau, en hoogste graad
+datatip(h_pf, 'DataIndex', 1);
+datatip(h_pf, 'DataIndex', 16);
+datatip(h_pf, 'DataIndex', m-2);
+
+% Figuur opslaan in de map figuren
+if ~exist('figuren', 'dir'), mkdir('figuren'); end
+exportgraphics(gcf, fullfile('figuren', 'opdracht12.pdf'), ...
+    'ContentType', 'vector');

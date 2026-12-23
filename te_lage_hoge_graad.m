@@ -15,10 +15,10 @@ y1 = polyval(c1, xx);
 y2 = polyval(c2, xx);
 
 % Fout in de datapunten zelf
-res1 = norm(polyval(c1, x) - y);
-res2 = norm(polyval(c2, x) - y);
-fprintf("Fout graad %d: ||p(x_i) - y_i|| = %.3e\n", 1, res1);
-fprintf("Fout graad %d: ||p(x_i) - y_i|| = %.3e\n", m-1, res2);
+S1 = sum((polyval(c1, x) - y).^2);
+S2 = sum((polyval(c2, x) - y).^2);
+fprintf("Graad %2d: S = %.3e\n", 1, S1);
+fprintf("Graad %2d: S = %.3e\n", m-1, S2);
 
 % Zelfde y-bereik voor beide plots, zodat ze vergelijkbaar zijn
 all = [y(:); y1(:); y2(:)];
@@ -31,10 +31,15 @@ theme(gcf, 'light')
 
 subplot(1, 2, 1)
 plot(x, y, 'ko', 'MarkerFaceColor', 'k'); hold on
-plot(xx, y1, 'r-', 'LineWidth', 1.5)
+h1 = plot(xx, y1, 'r-', 'LineWidth', 1.5);
 ylim(ylims); grid on
 xlabel('x'); ylabel('y')
 title('Graad 1')
+
+% Waarden van de rechte in de eindpunten x = 0 en x = 1
+datatip(h1, 'DataIndex', 1);
+datatip(h1, 'DataIndex', numel(xx));
+
 
 subplot(1, 2, 2)
 plot(x, y, 'ko', 'MarkerFaceColor', 'k'); hold on
@@ -42,3 +47,8 @@ plot(xx, y2, 'r-', 'LineWidth', 1.5)
 ylim(ylims); grid on
 xlabel('x'); ylabel('y')
 title(sprintf('Graad %d (= m - 1)', m-1))
+
+% Figuur opslaan in de map figuren
+if ~exist('figuren', 'dir'), mkdir('figuren'); end
+exportgraphics(gcf, fullfile('figuren', 'opdracht10.pdf'), ...
+    'ContentType', 'vector');

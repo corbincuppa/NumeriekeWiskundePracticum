@@ -28,8 +28,6 @@ r = A' * y;
 R = chol(M);
 
 z = R' \ r; 
-
 x = R \ z;
-
 x = flip(x).';
 end

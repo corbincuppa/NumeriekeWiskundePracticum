@@ -577,54 +577,310 @@ nauwkeurig.
 	\end{table}
 	
 	\chapter{Veeltermbenadering met de kleinstekwadratenmethode}
-	\section{Het probleem}
+	\section{Het probleem} 
+	\label{sec:het_probleem}
 	
-	Wat in de cursus aan bod kwam, is interpolatie van data door middel van veeltermen, waarbij er een unieke veelterm gezocht wordt die door een verzameling van m datapunten gaat. Deze verzameling kan hoogstens graad m-1 hebben, indien er hier dan ook over een dataset met veel punten gaat, willen we niet altijd met zo een grote graad werken. We zoeken dus een benaderende veelterm van graad $n-1 << m-1$. Een dergelijke benadering bekomen, doen we door de volgende uitdrukking te minimaliseren:
-	
-	 \begin{equation}
-	 	\sum_{\mathbf{i}=1}^{m} = |p(x_i) - y_i|^2 
-	 \end{equation}
-	met $p(x) = c_0 + c_1x +  . . . + c_{n-1}x^{n-1}$.
-	Het oplossen van deze kleinstekwadratenbenadering (kkb) door een gepaste set van coëci-
-	ënten $c_0, . . . , c_{n-1}$ te vinden is equivalent met het oplossen van een m ×n Vandermondestelsel
-	
- \begin{equation}
+	In de cursus kwam interpolatie van data door middel van veeltermen aan
+	bod, waarbij een unieke veelterm gezocht wordt die door een verzameling
+	van $m$ datapunten gaat. Deze veelterm heeft hoogstens graad $m-1$. Gaat
+	het over een dataset met veel punten, dan willen we niet altijd met zo'n
+	hoge graad werken. We zoeken dus een benaderende veelterm van graad
+	$n \ll m-1$. Een dergelijke benadering bekomen we door de volgende
+	uitdrukking te minimaliseren:
+	\begin{equation}
+		\sum_{i=1}^{m} |p(x_i) - y_i|^2
+		\qquad \text{met} \qquad
+		p(x) = c_0 + c_1 x + \cdots + c_n x^{n}.
+	\end{equation}
+Het oplossen van deze kleinstekwadratenbenadering (kkb), door een gepaste
+set van co\"effici\"enten $c_0, \ldots, c_n$ te vinden, is equivalent met
+het oplossen van het $m \times (n+1)$ Vandermondestelsel
+
+\begin{equation}
 	\begin{bmatrix}
-		1 & x_{1} & \dots  & x_{1}^{n-1} 	   \\
-		1 & x_{2} & \dots  & x_{2}^{n-1} 	  \\
-		\vdots & \vdots & \vdots & \vdots 	\\
-		\vdots & \vdots & \vdots & \vdots 	\\
-		1 & x_{m} & \dots  & x_{m}^{n-1} 	
+		1      & x_1    & \cdots & x_1^{n} \\
+		1      & x_2    & \cdots & x_2^{n} \\
+		\vdots & \vdots &        & \vdots  \\
+		1      & x_m    & \cdots & x_m^{n}
 	\end{bmatrix}
-	\\
-	\begin{bmatrix}
-		c_0	   \\
-		c_1 	  \\
-		\vdots 	\\
-		c_{n-1}	
-	\end{bmatrix}
+	\begin{bmatrix} c_0 \\ c_1 \\ \vdots \\ c_n \end{bmatrix}
 	\approx
-	\begin{bmatrix}
-		y_1	   \\
-		y_2 	  \\
-		\vdots 	\\
-		\vdots 	\\
-		y_{m}	
-	\end{bmatrix}
+	\begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_m \end{bmatrix}
 \end{equation}
 
-	Deze noemt men ook de overgedetermineerd stelsel en is gestereotypeerd door het feit dat er meer vergelijkingen zijn dan onbekenden. Stel deze Vandermondeselsel van grootte $m \times (n+1)$ als volgt: $Ac = y$ met $A$ de $m×n$ Vandermondematrix en $y$ de vector
-	van meetwaarden $y_i$. We weten dan dat er niet één unieke oplossing $c$ van het stelsel bestaat. Hiermee bedoelen we dat $y$ niet per sé in het bereik van A zit. We hebben echter wel een oplossing hiervoor: door de vector zodanig te kiezen dat het in het bereik van $A$ en ook zo dicht mogelijk bij $y$ ligt aan de hand van orthogonale projectie. Met andere woorden, de vector $y$ op het bereik van $A$ projecteren, maar hiervoor is er een projectiematrix $P$ nodig. In dit practicum maken we gebruik van een orthogonale projectie, dus een projectiematrix of project is een idempotente matrix, dat wilt zeggen dat $P^2 = P$. Uit andere theorema's weten we dat de projector $P$ orthogonaal is als en slechts als $P = P*$ met $P*$ unitair. Neem daarnaast $r = Ax-y$ als residuvector. Door $Ax = Py$ wordt dan $\|r\|$  geminimaliseerd, met $P$ een orthogonale projector op het bereik van $A$ zoals we daarnet hadden gedefinieerd. Daaruit volgt dat $Ar = 0$ (sinds P orthogonaal). 
-	Vervolgens biedt MATLAB veel ingebouwde functies voor het bepalen van benaderende veeltermen zoals een kleinstekwadratenveeltermbenadering die met de commando \texttt{polyfit()} te vinden is. Deze heeft echter de coëfficiënten en graad van de veelterm terug. Om een dergelijke probleem op te lossen, zullen we twee methodes aankaarten: het oplossen van de
-	normaalvergelijkingen en de QR-factorisatie.
+	Dit noemt men een overgedetermineerd stelsel: er zijn meer vergelijkingen dan onbekenden. We schrijven het stelsel als $Ac = y$, met $A$ de Vandermondematrix en $y$ de vector van meetwaarden $y_i$. Er bestaat dan niet noodzakelijk een oplossing $c$: $y$ ligt niet per se in het bereik van $A$, dat bestaat uit alle vectoren $Ac$, dus uit de waarden in
+	$x_1, \ldots, x_m$ van alle veeltermen van graad hoogstens $n$. We kiezen daarom de vector in het bereik van $A$ die zo dicht mogelijk bij $y$ ligt: de orthogonale projectie $Py$ van $y$ op het bereik van $A$. Hierbij is $P$ een projector, een idempotente matrix ($P^2 = P$), die orthogonaal is als en slechts als $P = P^{*}$, met $P^{*}$ de hermitisch toegevoegde
+	van $P$. Met $r = Ac - y$ de residuvector wordt dan
+	geminimaliseerd door $Ac = Py$.
+	
+	MATLAB biedt met het ingebouwde commando \texttt{polyfit} een functie om een kleinstekwadratenveeltermbenadering te bepalen: gegeven de datapunten en de graad geeft ze de co\"effici\"enten van de veelterm terug. Zelf bespreken we twee methodes om het probleem op te lossen: het oplossen van de normaalvergelijkingen en de QR-factorisatie.
 	
 	\section{Normaalvergelijkingen}
-	\ref{kkb_normaalvgl}
+	
+	Om de normaalvergelijkingen af te leiden, stellen we ons het bereik van $A$ meetkundig voor als een vlak in de $m$-dimensionale ruimte, met $y$ als een punt daarbuiten. Omdat we het punt in dit vlak zoeken dat het dichtst bij $y$ ligt, nemen we de orthogonale projectie $Py$: dit is precies het voetpunt van de loodlijn uit $y$ op het vlak. De residuvector $r = Ac - y$ is dan precies die loodlijn; $r$ staat loodrecht op het hele vlak, en in het bijzonder op elke kolom $a_j$ van $A$, want ook die kolommen liggen in het bereik van $A$. Voor elke kolom is het scalair product van $a_j$ en $r$ dus nul,
+	$a_j^{*} r = 0$, of samen geschreven:
+	
+	\[
+	{A^{*} r = 0}.
+	\]
+	
+	Deze voorwaarde volstaat om $c$ te bepalen: de projector $P$ zelf hoeven we niet te berekenen, hij dient enkel als idee achter de afleiding. Vullen we $r = Ac - y$ in, dan bekomen we de normaalvergelijkingen
+	\begin{equation}
+		A^{*}Ac - A^{*}y = 0
+		\qquad \Leftrightarrow \qquad
+		A^{*}A\,c = A^{*}y.
+	\end{equation}
+	
+	Dit is een vierkant stelsel van $n+1$ vergelijkingen in $n+1$
+	onbekenden. Omdat de punten $x_i$ re\"eel zijn, is $A$ een re\"ele matrix
+	en is $A^{*}$ gewoon de getransponeerde $A^{T}$. De matrix $A^{*}A$ heeft bovendien twee belangrijke
+	eigenschappen:
+	\begin{itemize}
+		\item{Symmetrisch:}
+		$(A^{*}A)^{*} = A^{*}(A^{*})^{*} = A^{*}A$.
+		\item{Positief definiet:} voor elke vector $v \neq 0$ geldt
+		$v^{*}(A^{*}A)\,v = (Av)^{*}(Av) = \|Av\|_2^2 > 0$,
+		op voorwaarde dat de kolommen van $A$ lineair onafhankelijk zijn,
+		want dan is $Av \neq 0$. Voor de Vandermondematrix is dat het
+		geval zodra de punten $x_i$ verschillend zijn.
+	\end{itemize}
+	
+	Voor zulke matrices bestaat de Cholesky-factorisatie. Meestal schrijft
+	men die als $A^{*}A = LL^{*}$, met $L$ een benedendriehoeksmatrix. De
+	ingebouwde MATLAB-functie \texttt{chol} geeft echter de
+	bovendriehoeksmatrix $R = L^{*}$ terug~\cite{matlab_chol}, zodat
+	$A^{*}A = R^{*}R$. Hierin is $R$ dus een bovendriehoeksmatrix en
+	$R^{*} = L$ een benedendriehoeksmatrix. 
+	
+	We lossen de normaalvergelijkingen dan als volgt op:
+	\begin{enumerate}
+		\item Bereken $A^{*}A$ en $A^{*}y$.
+		\item Bereken de Cholesky-factorisatie $A^{*}A = R^{*}R$.
+		\item Los $R^{*}z = A^{*}y$ op naar $z$ met voorwaartse substitutie.
+		\item Los $Rc = z$ op naar $c$ met achterwaartse substitutie.
+	\end{enumerate}
+	
+	Deze procedure implementeerden we in \texttt{kkb\_normaalvgl.m} (zie \ref{kkb_normaalvgl}). De functie volgt de signatuur van
+	\texttt{polyfit}: ze geeft de co\"effici\"enten terug in dalende machten
+	van $x$.
+	
+	\paragraph*{}
+	
+	We bekijken nu hoeveel bewerkingen dit algoritme vraagt. Daarbij tellen we, zoals gebruikelijk, elke vermenigvuldiging, deling, optelling en aftrekking als \'e\'en bewerking. Het transponeren van $A$ kost geen bewerkingen: het herschikt enkel de elementen. Bij het product $A^{*}A$ hoeft $A^{*}$ bovendien niet afzonderlijk te worden opgebouwd; de elementen van $A$ kunnen rechtstreeks in de juiste volgorde worden gelezen.
+	
+	Noteer $N = n + 1$ het aantal kolommen van $A$, dus het aantal
+	co\"effici\"enten. We overlopen de stappen van het algoritme.
+	
+	\paragraph*{}
+	
+	\textbf{Stap 1a: $A^{*}A$.} Het resultaat is een $N \times N$-matrix.
+	Elk element ervan is het scalair product van twee kolommen van $A$, die
+	elk uit $m$ elementen bestaan. Dat vraagt $m$ vermenigvuldigingen en
+	$m-1$ optellingen, dus ongeveer $2m$ bewerkingen. Voor alle $N^2$
+	elementen zou dat $2mN^2$ bewerkingen geven. Omdat $A^{*}A$ symmetrisch
+	is, volstaat het echter om de elementen op en boven de diagonaal te
+	berekenen, ongeveer de helft. Deze stap kost dus ongeveer $mN^2$
+	bewerkingen.
+	
+	\paragraph*{}
+	
+	\textbf{Stap 1b: $A^{*}y$.} Het resultaat is een vector met $N$
+	elementen, en elk element is opnieuw het scalair product van een kolom
+	van $A$ met $y$, die beide uit $m$ elementen bestaan. Dit kost ongeveer
+	$2mN$ bewerkingen.
+	
+	\paragraph*{}
+	
+	\textbf{Stap 2: Cholesky-factorisatie.} Deze wordt toegepast op de
+	$N \times N$-matrix $A^{*}A$. Volgens het cursusmateriaal~\cite{cursus_nw}
+	kost Gauss-eliminatie, en dus een LU-factorisatie, voor een
+	$N \times N$-matrix ongeveer $N^3/3$ vermenigvuldigingen en evenveel
+	optellingen. Omdat $A^{*}A$ symmetrisch is, vraagt de
+	Cholesky-factorisatie slechts de helft hiervan, dus ongeveer $N^3/6$
+	vermenigvuldigingen en $N^3/6$ optellingen, samen ongeveer $N^3/3$
+	bewerkingen.
+	
+	\paragraph*{}
+	
+	\textbf{Stap 3 en 4: twee substituties.} De stelsels $R^{*}z = A^{*}y$
+	en $Rc = z$ zijn al driehoekig en worden opgelost met respectievelijk
+	voorwaartse en achterwaartse substitutie. Zo'n substitutie voor een
+	driehoekig stelsel van grootte $N$ kost volgens het
+	cursusmateriaal~\cite{cursus_nw} ongeveer $N^2/2$ vermenigvuldigingen en
+	$N^2/2$ optellingen, dus ongeveer $N^2$ bewerkingen. Voor de twee
+	substituties samen is dat ongeveer $2N^2$.
+	
+	\paragraph*{}
+	
+	In totaal kost het algoritme dus ongeveer
+	\[
+	mN^2 + 2mN + \tfrac{1}{3}N^3 + 2N^2
+	\]
+	bewerkingen. Dit stemt overeen met het resultaat
+	in~\cite[Lecture~11]{trefethen_bau}, waar $n$ het aantal kolommen van $A$
+	voorstelt en dus overeenkomt met onze $N$. Als we de termen van lagere
+	orde, $2mN$ en $2N^2$, weglaten, bekomen we immers precies
+	\begin{equation}
+		\sim mN^2 + \tfrac{1}{3}N^3 .
+	\end{equation}
+	Voor grote $m$ en $N$ zijn deze termen verwaarloosbaar ten opzichte van
+	de hoofdtermen. Aangezien er bovendien veel meer datapunten dan
+	co\"effici\"enten zijn ($m \gg N$), wordt de kost gedomineerd door het
+	opstellen van $A^{*}A$.
 	
 	\section{QR-factorisatie}
-	\ref{kkb_qr}
+	
+	In deze sectie bespreken we een tweede methode om de
+	kleinstekwadratenbenadering te bepalen. Het verschil met de
+	normaalvergelijkingen is dat we de orthogonale projector $P$ hier
+	expliciet opbouwen, als $P = QQ^{*}$, met $Q$ afkomstig uit de
+	QR-ontbinding van $A$.
+	
+	De Vandermondematrix $A$ is niet
+	vierkant, maar rechthoekig: ze heeft $m$ rijen en $N$ kolommen, met
+	$m > N$. Passen we het Gram-Schmidt-proces toe op de $N$ kolommen van
+	$A$, dan bekomen we $N$ orthonormale kolommen $q_j$, elk met $m$
+	elementen, en co\"effici\"enten
+	$r_{ij}$ die samen een $N \times N$ bovendriehoeksmatrix $R$ vormen. Zo
+	vinden we rechtstreeks de gereduceerde QR-ontbinding $A = QR$.
+	
+	De volledige QR-ontbinding gebruiken we hier niet, om twee redenen. Ten
+	eerste moeten we daarvoor $m - N$ extra orthonormale kolommen aan $Q$
+	toevoegen, die niet uit $A$ volgen, waardoor $R$ $m - N$ extra nulrijen
+	krijgt. Bij het product $QR$ worden de extra kolommen van $Q$ echter met
+	die nulrijen vermenigvuldigd en dragen ze dus niets bij tot $A$. Ten
+	tweede is de volledige vorm niet bruikbaar voor de
+	kleinstekwadratenbenadering. De volledige $Q$ is vierkant en orthogonaal,
+	zodat $QQ^{*} = I$ en er niets geprojecteerd wordt. Bovendien is $R$ dan
+	niet vierkant, zodat we geen achterwaartse substitutie kunnen toepassen.
+	Daarom werken we met de gereduceerde QR-ontbinding, in MATLAB
+	\texttt{qr(A, 0)}.
+	
+	Omdat de gereduceerde $Q$ niet
+	vierkant is, heeft ze geen inverse. We kunnen dus niet zeggen dat $Q$
+	unitair is ($Q^{*} = Q^{-1}$), of voor een re\"ele matrix orthogonaal
+	($Q^{T} = Q^{-1}$). Wel zijn de kolommen van $Q$ orthonormaal. Het
+	element $(i, j)$ van de $N \times N$-matrix $Q^{*}Q$ is het scalair
+	product $q_i^{*} q_j$ van twee kolommen, en dat is $1$ als $i = j$ en
+	$0$ anders. Dus geldt $Q^{*}Q = I$. Het element $(i, j)$ van de
+	$m \times m$-matrix $QQ^{*}$ is daarentegen het scalair product van rij
+	$i$ en rij $j$ van $Q$. Die $m$ rijen hebben elk slechts $N$ elementen,
+	en omdat $m > N$ kunnen ze niet allemaal orthonormaal zijn: in een
+	$N$-dimensionale ruimte bestaan hoogstens $N$ onderling loodrechte
+	vectoren met norm 1. Bijgevolg is $QQ^{*} \neq I$, en is $Q^{*}$ hier
+	niet de inverse van $Q$.
+	
+	Waarom is $QQ^{*}$ dan de gezochte projector? De matrix $P = QQ^{*}$
+	heeft beide eigenschappen van een orthogonale projector. Met
+	$Q^{*}Q = I$ geldt
+	\[
+	P^2 = Q(Q^{*}Q)Q^{*} = QQ^{*} = P
+	\qquad \text{en} \qquad
+	P^{*} = (QQ^{*})^{*} = QQ^{*} = P .
+	\]
+	Bovendien projecteert $P$ op het juiste vlak. Voor een vector $y$ is
+	\[
+	QQ^{*}y = (q_1^{*}y)\, q_1 + (q_2^{*}y)\, q_2 + \cdots + (q_N^{*}y)\, q_N :
+	\]
+	$P$ behoudt de componenten van $y$ langs de kolommen van $Q$ en laat al
+	de rest weg. Bij de
+	QR-ontbinding worden de kolommen van $A$ immers omgezet in kolommen
+	$q_i$ van $Q$ die hetzelfde vlak opspannen. Dat vlak is dus precies het
+	bereik van $A$, en $QQ^{*}$ is de orthogonale projector op het bereik van
+	$A$.
+	
+	Met $P = QQ^{*}$ wordt de voorwaarde $Ac = Py$ uit
+	sectie~ \ref{sec:het_probleem} $QRc = QQ^{*}y$ .
+	Vermenigvuldigen we beide leden links met $Q^{*}$, dan bekomen we het vierkante bovendriehoekige stelsel $Rc = Q^{*}y$ .
+	De co\"effici\"enten $c$ bepalen we dan in drie
+	stappen~\cite[Lecture~11]{trefethen_bau}:
+	\begin{enumerate}
+		\item Bereken de gereduceerde QR-ontbinding $A = QR$.
+		\item Bereken $Q^{*}y$.
+		\item Los $Rc = Q^{*}y$ op naar $c$ met achterwaartse substitutie.
+	\end{enumerate}
+	Deze procedure implementeerden we in \texttt{kkb\_qr.m} (zie \ref{kkb_qr}), met de ingebouwde functie \texttt{qr(A, 0)} voor
+	de eerste stap. Net als \texttt{kkb\_normaalvgl} volgt de functie de signatuur van \texttt{polyfit} en geeft ze de co\"effici\"enten terug in
+	dalende machten van $x$.
+	
+	\paragraph*{}
+	
+	We bekijken nu hoeveel bewerkingen deze methode vraagt. Welk algoritme
+	de ingebouwde functie \texttt{qr} precies gebruikt, vonden we niet
+	expliciet bevestigd in de MATLAB-documentatie. Verschillende bronnen
+	wijzen op Householder-reflecties, een methode die
+	in~\cite[Lecture~10]{trefethen_bau} besproken wordt. Omdat we dit niet
+	met zekerheid kunnen stellen, berekenen we de kost voor de
+	gemodificeerde Gram-Schmidt (algoritme~\ref{alg:gs1}). Zoals eerder is
+	$N = n + 1$ het aantal kolommen van $A$, en heeft elke kolom $m$
+	elementen.
+	
+	\paragraph*{}
+	
+	\textbf{Stap 1: QR-ontbinding.} Voor elke kolom $i = 1, \ldots, N$ voert de gemodificeerde
+	Gram-Schmidt de volgende bewerkingen uit:
+	\begin{itemize}
+		\item \emph{Norm van $v_i$ berekenen.} Elk van de $m$ elementen wordt
+		gekwadrateerd ($m$ vermenigvuldigingen) en de kwadraten worden
+		opgeteld ($m-1$ optellingen). Dit kost ongeveer $2m$ bewerkingen.
+		\item \emph{Normaliseren.} We delen elk van de $m$ elementen van $v_i$
+		door de norm om $q_i$ te verkrijgen. Dit kost $m$ bewerkingen.
+		\item \emph{De volgende vectoren aanpassen.} Voor elke volgende vector
+		$v_j$, met $j = i+1, \ldots, N$, doen we twee dingen:
+		\begin{itemize}
+			\item we berekenen het scalair product $r_{ij} = q_i^{*} v_j$:
+			$m$ vermenigvuldigingen en $m-1$ optellingen, dus
+			ongeveer $2m$ bewerkingen;
+			\item we trekken $r_{ij}\, q_i$ af van $v_j$: $m$
+			vermenigvuldigingen en $m$ aftrekkingen, dus $2m$
+			bewerkingen.
+		\end{itemize}
+		Per paar $(i, j)$ met $j>i$ is dat samen $4m$ bewerkingen.
+	\end{itemize}
+	Tellen we dit op over alle kolommen, dan krijgen we
+	\[
+	\begin{aligned}
+		\sum_{i=1}^{N} \Bigl( 2m + m + \sum_{j=i+1}^{N} 4m \Bigr)
+		&= \sum_{i=1}^{N} \bigl( 3m + 4m(N - i) \bigr) \\
+		&= 3mN + 4m \,\frac{N(N-1)}{2} \\
+		&= 3mN + 2mN^2 - 2mN \\
+		&= 2mN^2 + mN.
+	\end{aligned}
+	\]
+	
+	\textbf{Stap 2: $Q^{*}y$.} Het resultaat is een vector met $N$
+	elementen. Elk element is het scalair product van een rij van $Q^{*}$, dus een kolom $q_i$ van $Q$, met de vector $y$. Dit
+	kost ongeveer $2m$ bewerkingen per element, samen $2mN$.
+	
+	\paragraph*{}
+	
+	\textbf{Stap 3: achterwaartse substitutie.} Het oplossen van het
+	bovendriehoekige stelsel $Rc = Q^{*}y$ van grootte $N$ kost volgens het cursusmateriaal~\cite{cursus_nw} ongeveer $N^2/2$ vermenigvuldigingen en $N^2/2$ optellingen, dus ongeveer $N^2$ bewerkingen.
+	
+	\paragraph*{}
+	
+	In totaal kost de methode dus ongeveer
+	\[
+	(2mN^2 + mN) + 2mN + N^2 = 2mN^2 + 3mN + N^2
+	\]
+	bewerkingen. Laten we de termen van lagere orde weg, dan blijft
+	\begin{equation}
+		\sim 2mN^2 .
+	\end{equation}
+	
+	Dit is nagenoeg hetzelfde als voor de QR-factorisatie met
+	Householder-reflecties, die volgens~\cite[Lecture~10]{trefethen_bau}
+	ongeveer $2mN^2 - \tfrac{2}{3}N^3$ bewerkingen vraagt. Beide hebben dezelfde hoofdterm $2mN^2$; de QR-factorisatie met Householder-reflecties bespaart enkel de term $\tfrac{2}{3}N^3$, die voor $m \gg N$ verwaarloosbaar is.
+	
+	Vergeleken met de normaalvergelijkingen, die ongeveer $mN^2 + N^3/3$
+	bewerkingen vragen, is de QR-methode ongeveer twee
+	keer zo duur. Toch is de goedkoopste methode niet noodzakelijk de beste
+	keuze: ook de nauwkeurigheid van de oplossing speelt een rol. In de
+	volgende sectie bekijken we daarom hoe goed de normaalvergelijkingen
+	geconditioneerd zijn wanneer de graad van de veelterm stijgt.
 	
 	\section{Conditie van de normaalvergelijkingen}	
+	\label{sec:conditie}
 	
 	Bij het benaderen van data door een veelterm van graad $n$ lossen we in de zin van de kleinste kwadraten $A\mathbf{c}\approx\mathbf{y}$ op, met $A$ de Vandermondematrix met kolommen $1, x, x^2, \dots, x^n$ en $\mathbf{c}$ de coëfficiënten. De normaalvergelijkingen $A^TA\,\mathbf{c}=A^T\mathbf{y}$ worden in \texttt{kkb\_normaalvgl} (appendix~\ref{kkb_normaalvgl}) opgelost met een choleskyfactorisatie van $M=A^TA$. Het script \texttt{te\_hoge\_graad\_normaalvgl.m} (appendix~\ref{te_hoge_graad_normaalvgl}) berekent voor elke graad de conditiegetallen $\kappa_2(A)$ en $\kappa_2(M)$ en controleert met \texttt{[\textasciitilde, p] = chol(M)} of de factorisatie lukt ($p=0$) of niet ($p>0$).
 	
@@ -665,7 +921,20 @@ nauwkeurig.
 	
 	\chapter{Bepaling van de optimale graad van de benaderende veelterm}
 	\section{Onder- en overfitting}
-	\ref{te_lage_hoge_graad}
+
+	Naast de keuze van de methode om de benaderende veelterm te berekenen,
+	stelt zich ook de vraag welke graad $n$ deze veelterm moet hebben. Om
+	dit te onderzoeken benaderen we de data in \texttt{data3} met een
+	veelterm van een te lage en van een te hoge graad (zie \ref{te_lage_hoge_graad}). De dataset bestaat uit $m = 11$
+	punten op $[0,1]$ met waarden $0$ of $1$, die samen de vorm van een trap aannemen: eerst $0$, daarna $1$ en vervolgens opnieuw $0$. 
+	
+	Om de benadering in de datapunten te beoordelen, gebruiken we dezelfde formule als in sectie~\ref{sec:het_probleem}, namelijk:
+	\[
+	S = \sum_{i=1}^{m} \bigl(p(x_i) - y_i\bigr)^2 ,
+	\]
+	met $p$ de benaderende veelterm. Deze som moet zo klein mogelijk zijn, idealiter dicht bij nul. Op het eerste gezicht lijkt dit een geschikte maat voor de kwaliteit van de benadering: hoe kleiner $S$, hoe dichter de veelterm bij de data ligt. Deze som beoordeelt echter enkel het gedrag in de datapunten zelf, en zegt niets over het gedrag tussen de datapunten of over de mate waarin de veelterm de trend in de data volgt. Hieronder zien we dat de som $S$ daardoor geen goede kwaliteitsmaat is; een betere maat bespreken we in sectie~\ref{sec:kwaliteitsmaat}.
+	
+	In Figuur~\ref{fig:lage_hoge} zijn de $11$ datapunten weergegeven, samen met de veelterm van graad $1$ en die van graad $m-1 = 10$. Om ook het gedrag tussen de datapunten te tonen, evalueren we de veeltermen op $1000$ gelijk verdeelde punten in $[0,1]$.
 	
 	\begin{figure}[h]
 		\centering
@@ -674,8 +943,49 @@ nauwkeurig.
 		\label{fig:lage_hoge}
 	\end{figure}
 	
+	Eerst kiezen we graad $1$, de laagste graad waarbij de veelterm nog van $x$ afhangt. Een constante zou de ligging van de datapunten volledig negeren. De som van de kwadraten bedraagt hier $S \approx 2{,}509$. Op de linkerplot van Figuur~\ref{fig:lage_hoge} is te zien dat de rechte licht daalt, van ongeveer $0{,}455$ in $x=0$ tot ongeveer $0{,}273$ in $x=1$, en door geen enkel datapunt gaat. De trapvorm van de data wordt dus niet gevat: het model is te eenvoudig om de structuur in de data te beschrijven. Dit noemt men \emph{underfitting}.
+	
+	Vervolgens kiezen we de hoogst mogelijke graad $m - 1 = 10$. De
+	veelterm interpoleert dan alle datapunten, en de som van de kwadraten is nagenoeg nul: $S \approx 1{,}039\cdot10^{-19}$. Op basis van $S$ alleen lijkt dit een uitstekende benadering. De rechterplot toont echter dat de veelterm tussen de datapunten sterk oscilleert. Dit is vooral duidelijk aan het einde van het interval: vlak voor $x = 1$, daalt de veelterm tot ongeveer
+	$-2{,}5$, terwijl alle datawaarden tussen $0$ en $1$ liggen. e veelterm volgt dus de individuele datapunten in plaats van de onderliggende trend, en is daardoor onbruikbaar om waarden tussen de datapunten te voorspellen. Dit noemt men \emph{overfitting}.
+	
+	Een kleine waarde van $S$ garandeert dus geen goede benadering. De
+	optimale graad ligt tussen deze twee uitersten: hoog genoeg om de trend
+	in de data te vatten, maar laag genoeg om geen ongewenste oscillaties te
+	veroorzaken.
+	
 	\section{De kwaliteitsmaat}
-	\ref{drv_optimal}
+	\label{sec:kwaliteitsmaat}
+	
+	In de vorige sectie zagen we dat de som $S$ geen goede maat is voor de
+	kwaliteit van de benadering. Bij elke verhoging van de graad daalt $S$,
+	tot ze voor graad $m-1$ bijna nul wordt. Volgens $S$ wordt de
+	benadering dus steeds beter, en geeft deze maat nooit aan wanneer we
+	moeten stoppen. In werkelijkheid gedraagt de veelterm zich bij een hoge
+	graad net slechter tussen de datapunten. Een betere maat vergelijkt
+	daarom twee opeenvolgende benaderingen over het hele interval.
+	
+	In deze sectie werken we met de data in \texttt{data4}, die bestaat uit
+	$m = 50$ datapunten. Voor een graad $i$ evalueren we de benaderende
+	veelterm $p_i$ in $N = 1000$ equidistante punten in het interval
+	$[x_1, x_m]$, en noemen we $F_i \in \mathbb{R}^{N}$ de vector van de
+	bekomen functiewaarden. Als kwaliteitsmaat gebruiken we
+	\begin{equation}
+		\epsilon_i = \|F_i - F_{i+1}\|_2 .
+	\end{equation}
+	Omdat ook punten tussen de datapunten meegenomen worden, beoordeelt
+	$\epsilon_i$ het gedrag van de veelterm op het hele interval, en niet
+	enkel in de datapunten. Is $\epsilon_i$ groot, dan verandert de
+	benadering nog sterk wanneer de graad met één verhoogd wordt, en vat
+	graad $i$ de trend in de data dus nog niet volledig. Is $\epsilon_i$
+	klein, dan voegt een extra graad niets meer toe.
+	
+	De hoogst mogelijke graad is $m-1 = 49$. Aangezien $\epsilon_i$ de
+	graden $i$ en $i+1$ vergelijkt, bepalen we $\epsilon_i$ voor
+	$i = 1, \ldots, m-2$. We doen dit twee keer: eenmaal met de
+	coëfficiënten uit \texttt{polyfit} en eenmaal met de coëfficiënten uit
+	\texttt{kkb\_qr} (zie \ref{drv_optimal}).
+	Figuur~\ref{fig:elleboog} toont het resultaat.
 	
 	\begin{figure}[htbp]
 		\centering
@@ -684,6 +994,50 @@ nauwkeurig.
 			functie van de graad $i$.}
 		\label{fig:elleboog}
 	\end{figure}
+	
+	Tot graad $16$ daalt $\epsilon_i$ regelmatig van ongeveer $6$ tot
+	$10^{-13}$: elke extra graad verbetert de benadering nog merkbaar. In
+	dit gebied vallen de resultaten van \texttt{polyfit} en \texttt{kkb\_qr}
+	volledig samen. Vanaf graad $17$ bereikt $\epsilon_i$ een plateau rond
+	$10^{-14}$, wat in de buurt van de machineprecisie ligt. De veeltermen
+	van graad $i$ en $i+1$ zijn dus op afrondingsfouten na gelijk: een
+	extra graad verandert de benadering niet meer. Op dit plateau
+	verschillen beide methoden licht van elkaar, nu eens ligt
+	\texttt{polyfit} hoger, dan weer \texttt{kkb\_qr}. Ook deze verschillen zijn afrondingsfouten.
+	
+	Vanaf ongeveer graad $30$ stijgt $\epsilon_i$ langzaam, en vanaf graad
+	$40$ duidelijk, tot ongeveer $4{,}3\cdot10^{-11}$ voor \texttt{polyfit}
+	en $1{,}5\cdot10^{-11}$ voor \texttt{kkb\_qr} bij graad $48$. Dit komt
+	doordat de kolommen van de Vandermondematrix bij een hoge graad bijna
+	lineair afhankelijk worden. Deze kolommen bevatten de machten
+	$1, x, x^2, \ldots, x^n$ van de datapunten, en de waarden van hoge
+	machten, zoals $x^{40}$ en $x^{41}$, lijken sterk op elkaar. Daardoor
+	wordt het conditiegetal van $A$ zeer groot (sectie~\ref{sec:conditie}),
+	en leiden kleine afrondingsfouten tot grote veranderingen in de
+	berekende coëfficiënten.
+	
+	MATLAB bevestigt dit met de volgende waarschuwing, die \texttt{kkb\_qr}
+	geeft bij het oplossen van het bovendriehoekige stelsel met $R$:
+	\begin{quote}
+		\small
+		\begin{verbatim}
+			Warning: Matrix is close to singular or badly scaled.
+			Results may be inaccurate. RCOND = 2.782996e-18.
+		\end{verbatim}
+	\end{quote}
+	Hierbij is \texttt{RCOND} een schatting van het omgekeerde van het
+	conditiegetal, $1/\kappa(R)$. Het conditiegetal van $R$ is dus ongeveer
+	$1/(2{,}8\cdot10^{-18}) \approx 4\cdot10^{17}$, wat zelfs groter is dan
+	het omgekeerde van de machineprecisie,
+	$1/\varepsilon_{\text{mach}} \approx 10^{16}$.Omdat $Q$ orthogonaal is en vermenigvuldiging met een orthogonale matrix
+	de 2-norm niet verandert~\cite{trefethen_bau}, geldt
+	$\kappa_2(R) = \kappa_2(A)$: de slechte conditie van $R$ is dus
+	precies die van de Vandermondematrix zelf.
+	
+	Een graad hoger dan $17$ levert dus geen betere benadering op, maar
+	vraagt wel meer rekenwerk en is gevoeliger voor afrondingsfouten. Hoe we
+	de optimale graad automatisch bepalen, bespreken we in de volgende
+	sectie.
 	
 	\section{Stopcriterium}
 	
