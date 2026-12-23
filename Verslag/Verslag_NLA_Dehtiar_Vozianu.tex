@@ -48,6 +48,7 @@
 	In deze sectie bekijken we twee goed gekende technieken om een stelsel op te lossen, het inverteren van een matrix en LU-factorisatie.
 	
 	\section{Nadelen van expliciete inversie}
+	\label{sec:inv}
 	Het commando \texttt{inv} inverteert een gegeven vierkante, reguliere matrix $A$. Om een stelsel $Ax = b$ op te lossen, ligt het voor de hand om eerst $A^{-1}$ te berekenen en daarna $x = A^{-1}b$. Deze aanpak implementeerden we in \texttt{solve\_inv.m} (zie \ref{solve_inv}). In de numerieke
 	praktijk is dit echter zelden een goede keuze~\cite{matlab_inv}, om twee redenen.
 	
@@ -68,7 +69,7 @@
 	
 	
 	\section{LU-ontbinding}
-	
+	\label{sec:lu}
 	
 	Bij een LU-factorisatie wordt een matrix $A$ ontbonden als $A = LU$, met $L$ een benedendriehoeksmatrix en $U$ een bovendriehoeksmatrix. Deze ontbinding wordt berekend met Gauss-eliminatie: $U$ is de matrix die de eliminatie oplevert, en $L$ bevat de multiplicatoren van de eliminatiestappen, met enen op de diagonaal. Wanneer rij-omwisselingen nodig zijn (pivotering), verloopt de ontbinding via elementaire rij-operaties en krijgt men $PA = LU$, met $P$ een permutatiematrix. Het stelsel $Ax = b$ is dan equivalent met $LUx = Pb$, dat in twee stappen wordt opgelost:
 	\begin{enumerate}
@@ -116,6 +117,7 @@
 	
 	
 	\chapter{QR-factorisatie met Gram-Schmidt}
+	\label{sec:qr}
 	
 	Er bestaan verschillende methodes om een QR-ontbinding te berekenen. De
 	bekendste is het Gram-Schmidt-orthonormalisatieproces, dat uitgebreid
@@ -139,6 +141,7 @@
 
 	
 	\section{Van Gram-Schmidt naar het oplossen van stelsels}
+	\label{sec:qrgs}
 	
 	Om de QR-ontbinding van $A$ te berekenen, moeten we $Q$ en $R$ bepalen. De kolommen $q_1, \ldots, q_n$ van $Q$ moeten orthonormaal zijn: elke kolom heeft als vector norm 1, $\|q_i\|_2 = 1$, en staat loodrecht op de
 	andere kolommen. Kort genoteerd:
@@ -389,6 +392,7 @@
 
 	
 	\chapter{Experimentele vergelijking van de oplossingsmethodes}
+	\label{sec:vgl}
 	
 Nu we zes methodes gezien hebben om stelsels van lineaire vergelijkingen op te
 lossen, kunnen we ze vergelijken op basis van nauwkeurigheid, snelheid en de
@@ -505,7 +509,7 @@ nauwkeurig.
 	$A_2$ en $A_3$ respectievelijk. Dit komt vooral doordat de ingebouwde functie
 	gecompileerde, sterk geoptimaliseerde code gebruikt. De nauwkeurigheid
 	is daarbij goed, maar inverteren is voor grotere of slechter geconditioneerde matrices
-	doorgaans niet aan te raden omdat het duurder en minder stabiel is, zoals aangebracht in Hoofdstuk 1, deel~\ref{chap:inv}.
+	doorgaans niet aan te raden omdat het duurder en minder stabiel is, zoals aangebracht in Sectie ~\ref{sec:inv}.
 	
 	De ingebouwde \texttt{qr()} is de op één na snelste methode:
 	$5{,}78\cdot10^{-5}$\,s, $5{,}58\cdot10^{-4}$\,s en $1{,}81\cdot10^{-4}$\,s. Ze is ongeveer
@@ -920,6 +924,7 @@ het oplossen van het $m \times (n+1)$ Vandermondestelsel
 	Een betere aanpak is de kleinstekwadratenoplossing rechtstreeks uit $A$ te berekenen met een QR-factorisatie. Dan wordt $A^TA$ nooit gevormd en bepaalt $\kappa_2(A)$ in plaats van $\kappa_2(A)^2$ de nauwkeurigheid.
 	
 	\chapter{Bepaling van de optimale graad van de benaderende veelterm}
+	\label{sec:optimale}
 	\section{Onder- en overfitting}
 
 	Naast de keuze van de methode om de benaderende veelterm te berekenen,
@@ -947,7 +952,7 @@ het oplossen van het $m \times (n+1)$ Vandermondestelsel
 	
 	Vervolgens kiezen we de hoogst mogelijke graad $m - 1 = 10$. De
 	veelterm interpoleert dan alle datapunten, en de som van de kwadraten is nagenoeg nul: $S \approx 1{,}039\cdot10^{-19}$. Op basis van $S$ alleen lijkt dit een uitstekende benadering. De rechterplot toont echter dat de veelterm tussen de datapunten sterk oscilleert. Dit is vooral duidelijk aan het einde van het interval: vlak voor $x = 1$, daalt de veelterm tot ongeveer
-	$-2{,}5$, terwijl alle datawaarden tussen $0$ en $1$ liggen. e veelterm volgt dus de individuele datapunten in plaats van de onderliggende trend, en is daardoor onbruikbaar om waarden tussen de datapunten te voorspellen. Dit noemt men \emph{overfitting}.
+	$-2{,}5$, terwijl alle datawaarden tussen $0$ en $1$ liggen. De veelterm volgt dus de individuele datapunten in plaats van de onderliggende trend, en is daardoor onbruikbaar om waarden tussen de datapunten te voorspellen. Dit noemt men \emph{overfitting}.
 	
 	Een kleine waarde van $S$ garandeert dus geen goede benadering. De
 	optimale graad ligt tussen deze twee uitersten: hoog genoeg om de trend
@@ -1096,7 +1101,26 @@ $n=17$, wat overeenkomt met het begin van het plateau in Figuur~\ref{fig:elleboo
 	redelijk maar niet uniek, want ze hangt af van de gekozen drempel.
 	
 	\chapter*{Besluit}
-	Afsluitende tekst.
+	
+	In dit practicum vergeleken we methodes om stelsels van lineaire vergelijkingen
+	op te lossen, en pasten we de QR-ontbinding toe op het fitten van een veelterm
+	door een dataset. \\
+	
+	% inverteren
+	Bij het oplossen van stelsels bleek expliciet inverteren geen goede keuze. Het vraagt ongeveer vier keer meer werk dan het oplossen van één stelsel. Daarnaast is het ook minder betrouwbaar dan andere methodes, die wij ook in deze practicum aangekaart hebben. We hebben hierbij geconcludeerd, zoals veel andere partijen, dat het gebruik van de backslash-operator een veel slimmere keuze is.
+	%lu-ontbinding
+	Bij onze andere klassieke methode voor het oplossen van stelsels van lineaire vergelijkinginge, de LU-factorisatie, zagen we dat pivotering wel essentieel is. De reden hierachter is dat LU-ontbinding zonder optimale pivotering vaak voor slecht geconditioneerde stappen veroorzaakte, we verkozen dus optimale pivotering over triviale.
+	%qr met gram-schmidt
+	Daarna kwamen we bij een ander, zeer nuttige methode, de QR-ontbinding in Sectie~\ref{sec:qr}. Hierbij hadden we twee verschillende algoritmes in MATLAB geïmplementeerd die stelsels van lineaire vergelijkingen oplosten via de Orthonormalisatieprocèdé van Gram-Schmidt. Deze implementaties hadden we ook gecontroleerd op correctheid en ze verder vergeleken met al onze zes methodes verder in het verslag. We hadden nochtans tot de conclusie gekomen dat onze eerste algoritme~\ref{alg:gs2} wel het nauwkeurigste is, vergeleken met de tweede gegeven algoritme~\ref{alg:gs2} en zelfs in de limiet zo nauwkeurig als de ingebouwde \texttt{qr} commando. \\
+	% Vergelijking van oplossingsmethodes
+	Vervolgens, in Sectie~\ref{sec:vgl} hadden we alle methodes, die in totaal tot zes kwamen met al onze alternatieven, vergeleken met elkaar. Deze vergelijking deden we op basis van snelheid en nauwkeurigheid volgens de relatieve fouten en conditiegetal. Uit onze data bleek er echter dat QR-ontbinding zonder de Orthonormalisatieprocèdé en LU-ontbinding met optimale pivotering wel de beste resultaten vertoonden, met inderdaad LU-factorisatie met triviale pivotering en de Gram-Schmidt-algortimes het slechtste scorend. Inverteren was wel snel en nauwkeurig te concludren, maar niet altijd even betrouwbaar. \\
+	
+	%
+	Na het bepalen van de beste methode, wilden we graag deze toepassen op datafitting. We besproken de overgedetermineerde matrix die nodig is bij interpolatie van data, waarna we twee manieren om het probleem op te lossen zagen. De eerste was het oplossen van de normaalvergelijkingen. Hier besproken we hoe deze werkt en hoeveel bewerkingen deze heeft. We kwamen uit tot ongeveer $mN^2 + \frac{1}{3}N^3$ bewerkingen, met m de graad van de veelterm en N de grootte van de matrix. We eisden ook de aantal bewerkingen van onze tweede, al besproken manier, te kennen, de QR-ontbinding. Deze telde ongeveerd $2mN^2$ bewerkingen. Ten slotte berekenden we de conditie van de normaalvergelijkingen, die het kwadraat van de conditie van de originele matrix bleek te zijn.\\
+	
+	%
+	Onze laatste stuk, Sectie~\ref{sec:optimale}, ging over de bepaling van de optimale graad van de benaderende veelterm. Om dit te onderzoeken, bekeken we welk effect het kiezen van een te kleine graad, zoals 1, en een te grote graad, m-1, had op de veelterm. Als volgende kwam de kwaliteitsmaat. We plotten het verchil tussen twee opeenvolgende benaderingen in functie van de graad. Deze informatievolle grafiek hadden we dan in deze sectie bestudeerd en geconcludeerd dat we best een kwaliteitsmaat niet groter dan die bij graad 17, sinds er daarna geen betere benadering komt en ook veel rekenwerk vergt. Als laatste besloten we op basis van onze bevindingen in Sectie~\ref{sec:kwaliteitsmaat} dat de optimale graad voor data4 dergelijk 17 is. 
+	
 	
 	\chapter*{Appendix}
 	\lstinputlisting[label={solve_inv},caption={Het oplossen van stelsels via ingebouwde commando \texttt{inv()}}, language={Matlab}]{../solve_inv.m} 
