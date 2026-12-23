@@ -1,8 +1,13 @@
 % Opdracht 12: bepaal eps_i = ||F_i - F_{i+1}|| voor i = 1, ..., m-2 voor
 % de data in data4.mat. Dit gebeurt een keer met polyfit en een keer met 
 % kkb_qr. Beide resultaten worden op dezelfde figuur geplot.
-
+clear; close all;
 load("data4.mat");
+
+% Waarschuwingen over slechte conditie bij hoge graad zijn verwacht
+% (zie verslag) en worden tijdens de lus onderdrukt.
+warning('off', 'MATLAB:polyfit:RepeatedPointsOrRescale');
+
 m = numel(x);                           % aantal datapunten
 xx = linspace(min(x), max(x), 1000);    % N = 1000 equidistante punten
 
@@ -31,7 +36,7 @@ end
 
 % Plot: logaritmische y-as, omdat eps_i over vele groottes varieert.
 figure;
-theme(gcf, 'light')
+if exist('theme') > 0, theme(gcf, 'light'); end 
 
 h_pf = semilogy(1:m-2, eps_pf, 'bo-', 'LineWidth', 1.5); hold on
 h_qr = semilogy(1:m-2, eps_qr, 'r*--', 'LineWidth', 1.5);
@@ -46,6 +51,6 @@ datatip(h_pf, 'DataIndex', 16);
 datatip(h_pf, 'DataIndex', m-2);
 
 % Figuur opslaan in de map figuren
-if ~exist('figuren', 'dir'), mkdir('figuren'); end
-exportgraphics(gcf, fullfile('figuren', 'opdracht12.pdf'), ...
+if ~exist(fullfile('..', 'figuren'), 'dir'), mkdir(fullfile('..', 'figuren')); end
+exportgraphics(gcf, fullfile('..', 'figuren', 'opdracht12.pdf'), ...
     'ContentType', 'vector');

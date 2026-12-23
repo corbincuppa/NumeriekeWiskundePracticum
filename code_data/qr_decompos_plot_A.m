@@ -11,7 +11,7 @@ x = 1:n;
 y = 2.^(-x);
 
 figure
-theme(gcf, 'light')
+if exist('theme') > 0, theme(gcf, 'light'); end 
 semilogy(x, y, 'b-', 'LineWidth', 2); 
 
 hold on
@@ -32,6 +32,6 @@ datatip(h2, 'DataIndex', 29);       % grams2 bij j = 29
 datatip(h1, 'DataIndex', 55);       % grams1 bij j = 55
 
 % Figuur opslaan in de map figuren
-if ~exist('figuren', 'dir'), mkdir('figuren'); end
-exportgraphics(gcf, fullfile('figuren', 'opdracht6.pdf'), ...
+if ~exist(fullfile('..', 'figuren'), 'dir'), mkdir(fullfile('..', 'figuren')); end
+exportgraphics(gcf, fullfile('..', 'figuren', 'opdracht6.pdf'), ...
     'ContentType', 'vector');

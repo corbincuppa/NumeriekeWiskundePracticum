@@ -1,3 +1,8 @@
+% Opdracht 7: experimentele vergelijking van de oplossingsmethodes voor
+% de stelsels A_k*x = b_k (k = 1, 2, 3) uit data2.mat. Voor elke matrix
+% worden de structuur en het conditiegetal bepaald, en voor elke methode
+% de relatieve fout en de gemiddelde rekentijd over N herhalingen.
+clear; close all;
 load("data2.mat")
 
 warning('off', 'MATLAB:nearlySingularMatrix'); % LU is onstabiel, 
