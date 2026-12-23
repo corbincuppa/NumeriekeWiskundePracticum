@@ -1,5 +1,5 @@
 % Opdracht 11: te hoge graad van de benaderende veelterm.
-
+clear; close all;
 load("data3.mat");
 
 % Hoge graad is aantal datapunten min 1

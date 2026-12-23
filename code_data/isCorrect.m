@@ -2,6 +2,8 @@
 % Controleert zonder de ingebouwde functie qr of grams1 en grams2 een 
 % correcte QR-ontbinding geven: Q*R = A, Q'*Q = I en R is bovendriehoeks.
 
+clear; close all;
+
 epsilon = 1e-10;   % tolerantie voor afrondingsfouten
 rng(0);            % vaste seed, zodat de test herhaalbaar is
 A = rand(10);      % willekeurige 10 x 10-matrix

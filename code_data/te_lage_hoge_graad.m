@@ -1,6 +1,6 @@
 % Opdracht 10: te lage en te hoge graad van de benaderende
 % veelterm.
-
+clear; close all;
 load("data3.mat");
 m = numel(x);                           % aantal datapunten
 xx = linspace(min(x), max(x), 1000);    % fijn rooster om de veeltermen te 
@@ -27,7 +27,7 @@ ylims = [min(all) - marge, max(all) + marge];
 
 
 figure;
-theme(gcf, 'light')
+if exist('theme') > 0, theme(gcf, 'light'); end 
 
 subplot(1, 2, 1)
 plot(x, y, 'ko', 'MarkerFaceColor', 'k'); hold on
@@ -49,6 +49,6 @@ xlabel('x'); ylabel('y')
 title(sprintf('Graad %d (= m - 1)', m-1))
 
 % Figuur opslaan in de map figuren
-if ~exist('figuren', 'dir'), mkdir('figuren'); end
-exportgraphics(gcf, fullfile('figuren', 'opdracht10.pdf'), ...
+if ~exist(fullfile('..', 'figuren'), 'dir'), mkdir(fullfile('..', 'figuren')); end
+exportgraphics(gcf, fullfile('..', 'figuren', 'opdracht10.pdf'), ...
     'ContentType', 'vector');

@@ -1123,23 +1123,26 @@ $n=17$, wat overeenkomt met het begin van het plateau in Figuur~\ref{fig:elleboo
 	
 	
 	\chapter*{Appendix}
-	\lstinputlisting[label={solve_inv},caption={Het oplossen van stelsels via ingebouwde commando \texttt{inv()}}, language={Matlab}]{../solve_inv.m} 
-	\lstinputlisting[label={solve_lu},caption={Het oplossen van stelsels via LU-ontbinding}, language={Matlab}]{../solve_lu.m} 
-	\lstinputlisting[label={solve_lu_pivot},caption={Het oplossen van stelsels via LU-ontbinding met optimale pivotering}, language={Matlab}]{../solve_lu_pivot.m} 
-	\lstinputlisting[label={solve_qr},caption={Het oplossen van stelsels via QR-ontbinding met ingebouwde functie \texttt{qr()}}, language={Matlab}]{../solve_qr.m}
-	\lstinputlisting[label={grams1},caption={Het Gram-Schmidt Otrhonormalisatie procede algoritme 1}, language={Matlab}]{../grams1.m}
-	\lstinputlisting[label={grams2},caption={Het Gram-Schmidt Otrhonormalisatie procede algoritme 2}, language={Matlab}]{../grams2.m}
-	\lstinputlisting[label={solve_grams1},caption={Het oplossen van stelsels via QR-ontbinding a.d.h.v. de Gram-Schmidt Orthonormalisatie procede algoritme 1}, language={Matlab}]{../solve_grams1.m}
-	\lstinputlisting[label={solve_grams2},caption={Het oplossen van stelsels via QR-ontbinding a.d.h.v. de Gram-Schmidt Orthonormalisatie procede algoritme 2}, language={Matlab}]{../solve_grams2.m}
-	\lstinputlisting[label={isCorrect},caption={Controle van de implementaties van beide Gram-Schmidt-algoritmes}, language={Matlab}]{../isCorrect.m}
-	\lstinputlisting[label={qr_decompos_plot_A},caption={Diagonaalelementen van $R$ voor de matrix uit \texttt{data1.mat} met \texttt{grams1}, \texttt{grams2} en \texttt{qr}}, language={Matlab}]{../qr_decompos_plot_A.m}
-	\lstinputlisting[label={drv_solve},caption={Experimentele vergelijking van de oplossingsmethodes}, language={Matlab}]{../drv_solve.m}
-	\lstinputlisting[label={kkb_normaalvgl},caption={Code voor het fitten van een model a.d.h.v. het oplossen van de normaalvergelijkingen}, language={Matlab}]{../kkb_normaalvgl.m}
-	\lstinputlisting[label={kkb_qr},caption={Code voor het fitten van een model a.d.h.v. QR-factorisatie}, language={Matlab}]{../kkb_qr.m}
-	\lstinputlisting[label={te_hoge_graad_normaalvgl},caption={Code voor invloed van te hoge graad van de veelterm op conditie}, language={Matlab}]{../te_hoge_graad_normaalvgl.m}
-	\lstinputlisting[label={te_lage_hoge_graad},caption={Code voor grafiek met graad van de benaderende veelterm}, language={Matlab}]{../te_lage_hoge_graad.m} 
-	\lstinputlisting[label={drv_optimal},caption={Code voor grafiek epsilon in functie van graad}, language={Matlab}]{../drv_optimal.m} 
-	\lstinputlisting[label={kkb_polyfit_optimal},caption={Code }, language={Matlab}]{../kkb_polyfit_optimal.m} 
+
+	\lstset{inputpath=../Code_data/, language=Matlab}
+	
+	\lstinputlisting[label={solve_inv},caption={Het oplossen van stelsels via het ingebouwde commando \texttt{inv()}}]{solve_inv.m}
+	\lstinputlisting[label={solve_lu},caption={Het oplossen van stelsels via LU-ontbinding}]{solve_lu.m}
+	\lstinputlisting[label={solve_lu_pivot},caption={Het oplossen van stelsels via LU-ontbinding met optimale pivotering}]{solve_lu_pivot.m}
+	\lstinputlisting[label={solve_qr},caption={Het oplossen van stelsels via QR-ontbinding met de ingebouwde functie \texttt{qr()}}]{solve_qr.m}
+	\lstinputlisting[label={grams1},caption={Gram-Schmidt-orthonormalisatie, algoritme 1}]{grams1.m}
+	\lstinputlisting[label={grams2},caption={Gram-Schmidt-orthonormalisatie, algoritme 2}]{grams2.m}
+	\lstinputlisting[label={solve_grams1},caption={Het oplossen van stelsels via QR-ontbinding met Gram-Schmidt-orthonormalisatie, algoritme 1}]{solve_grams1.m}
+	\lstinputlisting[label={solve_grams2},caption={Het oplossen van stelsels via QR-ontbinding met Gram-Schmidt-orthonormalisatie, algoritme 2}]{solve_grams2.m}
+	\lstinputlisting[label={isCorrect},caption={Controle van de implementaties van beide Gram-Schmidt-algoritmes}]{isCorrect.m}
+	\lstinputlisting[label={qr_decompos_plot_A},caption={Diagonaalelementen van $R$ voor de matrix uit \texttt{data1.mat} met \texttt{grams1}, \texttt{grams2} en \texttt{qr}}]{qr_decompos_plot_A.m}
+	\lstinputlisting[label={drv_solve},caption={Experimentele vergelijking van de oplossingsmethodes}]{drv_solve.m}
+	\lstinputlisting[label={kkb_normaalvgl},caption={Kleinstekwadratenbenadering via de normaalvergelijkingen}]{kkb_normaalvgl.m}
+	\lstinputlisting[label={kkb_qr},caption={Kleinstekwadratenbenadering via QR-factorisatie}]{kkb_qr.m}
+	\lstinputlisting[label={te_hoge_graad_normaalvgl},caption={Invloed van een te hoge graad op de conditie van de normaalvergelijkingen}]{te_hoge_graad_normaalvgl.m}
+	\lstinputlisting[label={te_lage_hoge_graad},caption={Benadering van \texttt{data3} met een te lage en een te hoge graad}]{te_lage_hoge_graad.m}
+	\lstinputlisting[label={drv_optimal},caption={Berekening en plot van $\epsilon_i$ in functie van de graad}]{drv_optimal.m}
+	\lstinputlisting[label={kkb_polyfit_optimal},caption={Bepaling van de optimale graad met het stopcriterium}]{kkb_polyfit_optimal.m}
 	
 	\bibliographystyle{unsrt}
 	\bibliography{bibliografieNW}
